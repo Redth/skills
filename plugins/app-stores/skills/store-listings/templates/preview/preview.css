@@ -142,3 +142,22 @@ body {
 .index .thumbs figure { margin: 0; }
 .index .thumbs img { height: 420px; border: 1px solid #ddd; }
 .index .thumbs figcaption { font-size: 12px; color: #555; }
+
+/* Meta Horizon Store */
+.mh { padding-bottom: 24px; background: #fff; color: #1c2b33; font-family: "Helvetica Neue", Arial, sans-serif; }
+.mh .hero { display: block; width: 100%; aspect-ratio: 10 / 3; object-fit: cover; }
+.mh .hero-missing { display: flex; align-items: center; justify-content: center; background: #f1f4f7; color: #8a1f11; }
+.mh .head { display: flex; gap: 16px; padding: 20px 24px; align-items: center; }
+.mh .icon { width: 72px; height: 72px; flex: none; object-fit: cover; }
+.mh .name { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.mh .dev { font-size: 14px; color: #5d6c7b; margin-top: 2px; }
+.mh .shots { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 24px 16px; }
+.mh .shots img { width: calc((100% - 24px) / 3); border-radius: 8px; }
+.mh .short { margin: 8px 24px 0; font-size: 18px; line-height: 1.45; }
+.mh .long { margin: 14px 24px 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mh dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 20px 24px; font-size: 14px; }
+.mh dt { color: #5d6c7b; }
+.mh dd { margin: 0; }
+.mh h2 { margin: 8px 24px; font-size: 18px; }
+.mh .covers { display: flex; align-items: flex-end; gap: 12px; padding: 4px 24px; }
+.mh .covers img { height: 200px; border-radius: 8px; }

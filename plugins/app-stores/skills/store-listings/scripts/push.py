@@ -1778,11 +1778,19 @@ class _Parser(argparse.ArgumentParser):
         sys.exit(3)
 
 
+def store_arg(value):
+    """The ``store`` argument: Meta is named, so its refusal can say why."""
+    if value == "meta":
+        raise argparse.ArgumentTypeError("the Meta Horizon Store has no listing API, so nothing can be read or sent: "
+                                         "enter the listing by hand from out/checklist.md (listing.py build)")
+    return value
+
+
 def build_parser():
     parser = _Parser(prog="push.py", description="Plan what would change on a store, then apply exactly that plan.")
     sub = parser.add_subparsers(dest="command")
     p = sub.add_parser("plan", help="read the store and write what would change (never writes to the store)")
-    p.add_argument("store", choices=["apple", "google"])
+    p.add_argument("store", type=store_arg, choices=["apple", "google"])
     p.add_argument("--out", default="out", help="the folder listing.py build wrote (default: out)")
     p.add_argument("--plan", help="where to write the plan (default: plan-<store>.json here)")
     p.add_argument("--age-rating", action="store_true", help="apple: compare and send the age rating answers too")
@@ -1793,7 +1801,7 @@ def build_parser():
     a.add_argument("--cancel-review", action="store_true",
                    help="google: let the commit cancel what's in review (a release too) and resubmit everything")
     u = sub.add_parser("pull", help="read what's live into existing/<store>/ (never writes to the store)")
-    u.add_argument("store", choices=["apple", "google"])
+    u.add_argument("store", type=store_arg, choices=["apple", "google"])
     u.add_argument("--out", default="existing", help="where to write existing/<store>/ (default: existing)")
     u.add_argument("--config", default="store-listing.json",
                    help="the config whose app.ids and stores.<store>.auth say which app and key (optional)")

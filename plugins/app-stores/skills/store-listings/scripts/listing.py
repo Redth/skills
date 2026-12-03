@@ -1836,7 +1836,7 @@ def cmd_check(args):
 # ---------------------------------------------------------------------------------------------------------
 # The build
 
-OUT_PARTS = ("apple", "google", "listing.json", "checklist.md")
+OUT_PARTS = ("apple", "google", "meta", "listing.json", "checklist.md")
 
 
 def _prepare_out(out):
@@ -1844,7 +1844,7 @@ def _prepare_out(out):
     it's a build folder), never anything else."""
     if os.path.isdir(out):
         ours = os.path.isfile(os.path.join(out, "listing.json"))
-        clash = [p for p in ("apple", "google") if os.path.exists(os.path.join(out, p))]
+        clash = [p for p in STORES if os.path.exists(os.path.join(out, p))]
         if clash and not ours:
             raise UsageError("%s has %s but no listing.json: it doesn't look like a build folder, so nothing in it "
                              "was replaced (pass another --out)" % (out, " and ".join(clash)))
@@ -2114,7 +2114,106 @@ def build_google(listing, check, out):
     return manifest
 
 
-# Forms with no API, per store (references/apple.md, google.md, forms.md).
+def build_meta(listing, check, out):
+    """Write ``out/meta/…`` (the words as text files and every picture, named for the dashboard's fields) and return
+    the manifest's ``meta`` section, which the preview and the checklist read: nothing sends it."""
+    m = listing.store("meta")
+    app = listing.data.get("app") or {}
+    contact, urls = app.get("contact") or {}, app.get("urls") or {}
+    manifest = collections.OrderedDict()
+    manifest["appId"] = ((app.get("ids") or {}).get("meta") or {}).get("appId")
+    manifest["primaryLocale"] = check.locales.get(check.primary)
+    for key in ("category", "genres", "comfort", "ageGroup"):
+        manifest[key] = m.get(key)
+    manifest["details"] = collections.OrderedDict([
+        ("publisher", _developer(app) if app.get("copyright") else None),  # never the app's name: it'd be a guess
+        ("website", contact.get("website")), ("privacyPolicy", urls.get("privacy")),
+        ("support", urls.get("support")), ("contactEmail", contact.get("email"))])
+    listings, images = collections.OrderedDict(), collections.OrderedDict()
+    for loc, code in check.locales.items():
+        words = collections.OrderedDict((f.split(".", 1)[1], listing.resolve(loc, f)[0]) for f in STORE_FIELDS["meta"])
+        listings[code] = words
+        for name, key in (("name", "name"), ("short_description", "shortDescription"),
+                          ("long_description", "longDescription")):
+            if words[key] is not None:
+                _write_text(os.path.join(out, "meta", code, name + ".txt"), words[key])
+        if words["keywords"]:
+            _write_text(os.path.join(out, "meta", code, "keywords.txt"), "\n".join(words["keywords"]) + "\n")
+        per_slot = collections.OrderedDict()
+        for slot, pics in (check.pictures.get((None, loc)) or {}).items():
+            entries = []
+            for i, pic in enumerate(pics, 1):
+                name = slot if slot in META_GRAPHICS else os.path.join("screenshots", "%02d_%s" % (i, pic.shot))
+                dst = os.path.join(out, "meta", code, name + _picture_ext(pic))
+                _copy(pic.path, dst)
+                entries.append(_file_entry(out, dst))
+            if entries:
+                per_slot[slot] = entries
+        images[code] = per_slot
+    manifest["listings"], manifest["images"] = listings, images
+    manifest["trailer"] = None
+    if m.get("trailer"):
+        dst = os.path.join(out, "meta", "trailer" + os.path.splitext(m["trailer"])[1].lower())
+        _copy(listing.abspath(m["trailer"]), dst)
+        manifest["trailer"] = _file_entry(out, dst)
+    return manifest
+
+
+def meta_checklist(check, manifest):
+    """The Meta listing as the dashboard's steps: every field's value or file, under Meta's own names."""
+    names = _table(check.rules, "categories.names") or {}
+    lines = ["### Enter by hand: Developer Dashboard > your app > App Submissions > App Metadata", "",
+             "Meta has no listing API. Each field below is as built; the words are also in `meta/<language>/*.txt`.", ""]
+
+    def item(label, value, missing="not set"):
+        lines.append("- [ ] %s: %s" % (label, value if value else "**%s**" % missing))
+
+    def code(value):
+        return "`%s`" % value if value else None
+    for loc, words in manifest["listings"].items():
+        base = "meta/%s/" % loc
+        lines.extend(["**Name (%s)**" % loc, ""])
+        item("Name", words["name"])
+        item("Short description", words["shortDescription"])
+        item("Long description", code(base + "long_description.txt") if words["longDescription"] else None)
+        item("Search Keywords", ", ".join(words["keywords"] or []))
+        lines.append("")
+    lines.extend(["**Categorization**", ""])
+    item("Category", names.get(manifest["category"], manifest["category"]))
+    item("Genres (the first is the main one)", ", ".join(names.get(g, g) for g in manifest["genres"] or []))
+    lines.extend(["", "**Specs**", ""])
+    item("Comfort Level", (manifest["comfort"] or "").title())
+    lines.append("- [ ] Game Modes, Supported Controllers, Play Area, Supported Player Modes, Internet Connection, "
+                 "Subscription, Purchase-blocked devices, Social Features, Supported Languages in App: ask the user "
+                 "for any the config's `forms` doesn't draft")
+    lines.extend(["", "**Details**", ""])
+    d = manifest["details"]
+    item("Publisher Name", d["publisher"])
+    item("Website", d["website"])
+    item("Privacy Policy", d["privacyPolicy"])
+    item("External Support (optional)", d["support"], "none")
+    lines.extend(["- [ ] Terms of Service (optional)", ""])
+    for loc, images in manifest["images"].items():
+        lines.extend(["**Assets (%s)**" % loc, ""])
+        for slot, spec in check.slots.items():
+            if spec["group"] == "video":
+                continue
+            files = images.get(slot) or []
+            size = " or ".join(_size_text(x) for x in spec.get("sizes") or [])
+            label = spec["name"] + (" (%s)" % size if size else "")
+            optional = check.rules.get("meta.%s.required" % re.sub(r"([A-Z])", r"_\1", slot).lower()) is None
+            item(label, ", ".join(code(f["file"]) for f in files), "none (optional)" if optional else
+                 "missing: supplied by the user, or designed to their direction")
+        lines.append("")
+    item("Trailer (optional)", code((manifest["trailer"] or {}).get("file")), "none")
+    lines.extend(["", "**Content Rating and age group**", ""])
+    item("Developer Contact Email", d["contactEmail"])
+    item("Age group (asked for the production build, and with each upload)", code(manifest["ageGroup"]))
+    lines.append("")
+    return lines
+
+
+# Forms with no API, per store (references/apple.md, google.md, meta.md, forms.md).
 NO_API = {
     "apple": [
         "App Privacy (the privacy \"nutrition label\"): App Store Connect > App Privacy",
@@ -2134,7 +2233,17 @@ NO_API = {
         "Category and up to five tags (Store settings)",
         "Feature graphic alt text (Main store listing)",
     ],
+    "meta": [
+        "Content Rating (the IARC questionnaire, or an existing certificate)",
+        "Age group self-certification",
+        "Data Use Checkup",
+        "Pricing",
+        "In-app ads self-certification (2D apps with ads)",
+        "Submit for Review",
+    ],
 }
+CONSOLES = {"apple": "App Store Connect", "google": "Play Console", "meta": "Meta's Developer Dashboard"}
+FORM_PREFIXES = {"apple": ("apple",), "google": ("google", "play"), "meta": ("meta", "quest")}
 
 
 def _forms_for(forms, store):
@@ -2143,11 +2252,8 @@ def _forms_for(forms, store):
         if key.startswith("$"):
             continue
         k = key.lower()
-        if store == "apple" and k.startswith("apple"):
-            out[key] = value
-        elif store == "google" and (k.startswith("google") or k.startswith("play")):
-            out[key] = value
-        elif store == "other" and not (k.startswith("apple") or k.startswith("google") or k.startswith("play")):
+        owner = next((s for s, starts in FORM_PREFIXES.items() if k.startswith(starts)), "other")
+        if store == owner:
             out[key] = value
     return out
 
@@ -2168,9 +2274,9 @@ def _form_lines(forms):
     return lines
 
 
-def build_checklist(listing, report, web_only, stores):
+def build_checklist(listing, report, web_only, stores, extra=None):
     """``out/checklist.md``: every checklist rule, the forms with no API with the config's drafted answers,
-    and what has to be done by hand."""
+    and what has to be done by hand. ``extra``: ``{store: lines}`` of its own, put first."""
     lines = ["# Checklist: what no API sends", "",
              "Built from `%s`. Nothing here was sent or changed by a script: tick each item by hand. A form's "
              "drafted answers (the config's `forms`) are drafts until the user confirms them." %
@@ -2179,6 +2285,7 @@ def build_checklist(listing, report, web_only, stores):
     for store in stores:
         lines.append("## %s" % STORE_NAMES[store])
         lines.append("")
+        lines.extend((extra or {}).get(store) or [])
         items = [c for c in report.checklist if c["store"] == store]
         if items:
             lines.append("### Confirm by looking")
@@ -2188,8 +2295,7 @@ def build_checklist(listing, report, web_only, stores):
                 src = " ([source](%s), checked %s)" % (c["source"], c["checked"]) if c.get("source") else ""
                 lines.append("- [ ] %s `%s`%s%s" % (c["item"], c["id"], status, src))
             lines.append("")
-        lines.append("### Forms with no API: change them in %s" % (
-            "App Store Connect" if store == "apple" else "Play Console"))
+        lines.append("### Forms with no API: change them in %s" % CONSOLES[store])
         lines.append("")
         for item in NO_API[store]:
             lines.append("- [ ] %s" % item)
@@ -2248,16 +2354,18 @@ def run_build(config_path, out, now=None):
     stamp = now or datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
     manifest["builtAt"] = stamp.strftime("%Y-%m-%dT%H:%M:%SZ")
     manifest["config"] = os.path.relpath(listing.path, os.path.dirname(os.path.abspath(out))).replace(os.sep, "/")
-    if "meta" in checks:
-        del checks["meta"]
-        report.notes.append("the Meta Horizon Store is checked only: its build isn't here yet")
     web_only = []
     if "apple" in checks:
         manifest["apple"], web_only = build_apple(listing, checks["apple"], out)
     if "google" in checks:
         manifest["google"] = build_google(listing, checks["google"], out)
+    if "meta" in checks:
+        manifest["meta"] = build_meta(listing, checks["meta"], out)
     jsonio.dump(manifest, os.path.join(out, "listing.json"))
-    _write_text(os.path.join(out, "checklist.md"), build_checklist(listing, report, web_only, list(checks)))
+    extra = {}
+    if "meta" in manifest:
+        extra["meta"] = meta_checklist(checks["meta"], manifest["meta"])
+    _write_text(os.path.join(out, "checklist.md"), build_checklist(listing, report, web_only, list(checks), extra))
     return report, manifest
 
 
@@ -2281,7 +2389,7 @@ def cmd_build(args):
         for _, _, files in os.walk(p):
             n += len(files)
     sys.stdout.write("Built %s: %s, listing.json and checklist.md (%d files).\n" % (
-        args.out, " and ".join(STORE_NAMES[s] for s in ("apple", "google") if s in manifest), n))
+        args.out, " and ".join(STORE_NAMES[s] for s in STORES if s in manifest), n))
     return EXIT_OK
 
 

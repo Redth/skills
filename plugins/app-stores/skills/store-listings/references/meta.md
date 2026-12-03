@@ -12,7 +12,9 @@ Meta has no API that writes a store listing, so `push.py` doesn't take this stor
   skill](https://github.com/meta-quest/agentic-tools/blob/main/skills/hz-store-submit/SKILL.md) it doesn't complete
   the store listing, answer policy questionnaires or submit the app for review.
 
-So the listing is checked here and the user enters it in the Developer Dashboard. Don't drive the dashboard, and
+So `listing.py build` writes `out/meta/<language>/` (the words as text files, every picture named for its field) and
+`out/checklist.md` lists each dashboard field with its value or file, for the user to enter. `listing.py preview`
+draws the page. Don't drive the dashboard, and
 don't claim anything in it was changed.
 
 ## Words

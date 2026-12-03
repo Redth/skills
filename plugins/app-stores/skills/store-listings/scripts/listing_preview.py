@@ -66,6 +66,14 @@ def _placeholder(name, px, radius):
             % (px, px, radius, px // 2, _esc(letter)))
 
 
+def rules_table(store, key):
+    """A top-level table of a store's rules file (``categories``), or None."""
+    try:
+        return jsonio.load(os.path.join(RULES_DIR, store + ".json")).get(key)
+    except (jsonio.JsonError, OSError):
+        return None
+
+
 def _play_icon(manifest, code=None):
     """A Play icon from the build (this locale's, else any), for the App Store pages too (its own comes from
     the build)."""
@@ -168,6 +176,35 @@ def google_page(manifest, out, code):
         full_description=_esc(words.get("fullDescription") or ""))
 
 
+def meta_page(manifest, out, code):
+    """The Meta Horizon Store's product page for a locale, as HTML."""
+    m = manifest["meta"]
+    words = (m.get("listings") or {}).get(code) or {}
+    images = (m.get("images") or {}).get(code) or {}
+    name = words.get("name") or ""
+
+    def first(slot):
+        return (images.get(slot) or [{}])[0].get("file")
+    hero = _img(first("heroCover"), "hero", "hero cover") if first("heroCover") else \
+        '<div class="hero hero-missing">No hero cover (3000x900)</div>'
+    covers = "".join(_img(first(s), "", s) for s in ("coverLandscape", "coverSquare", "coverPortrait") if first(s))
+    shots = images.get("screenshots") or []
+    names = (rules_table("meta", "categories") or {}).get("names") or {}
+    facts = [("Comfort level", (m.get("comfort") or "-").title()),
+             ("Category", names.get(m.get("category"), m.get("category") or "-")),
+             ("Genres", ", ".join(names.get(g, g) for g in m.get("genres") or []) or "-"),
+             ("Age group", (m.get("ageGroup") or "-").replace("_", " ").capitalize())]
+    return _template("meta.html").safe_substitute(
+        lang=_esc(code), page_title=_esc("%s - Meta Horizon Store (%s)" % (name, code)), locale=_esc(code), hero=hero,
+        icon=_img(first("icon"), "icon", "icon") if first("icon") else _placeholder(name, 72, 0), name=_esc(name),
+        publisher=_esc((m.get("details") or {}).get("publisher") or ""),
+        shots='<div class="shots">%s</div>' % "".join(_img(s["file"], "", "screenshot") for s in shots),
+        short_description=_esc(words.get("shortDescription") or ""),
+        long_description=_esc(words.get("longDescription") or ""),
+        covers='<div class="covers">%s</div>' % covers if covers else '<p class="missing">No cover art.</p>',
+        facts="".join("<dt>%s</dt><dd>%s</dd>" % (_esc(k), _esc(v)) for k, v in facts))
+
+
 def write_previews(out):
     """Write ``out/preview/*.html``; return ``[(page file, viewport, png name)]`` for rendering."""
     path = os.path.join(out, "listing.json")
@@ -196,6 +233,11 @@ def write_previews(out):
                 f.write(google_page(manifest, out, code))
             pages.append((name + ".html", PLAY_PHONE, name + "-phone.png"))
             pages.append((name + ".html", PLAY_DESKTOP, name + "-desktop.png"))
+    for code in (manifest.get("meta") or {}).get("listings") or {}:
+        name = "meta-%s" % code
+        with open(os.path.join(folder, name + ".html"), "w", encoding="utf-8") as f:
+            f.write(meta_page(manifest, out, code))
+        pages.append((name + ".html", DESKTOP, name + ".png"))
     return manifest, pages
 
 

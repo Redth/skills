@@ -6,7 +6,8 @@ as each store's page, and sent through the stores' own APIs only after you've re
 Stores and forms with no API get a checklist with the answers drafted. Any app, any stack; games are one case.
 
 - 🗂️ **One config** (`store-listing.json`, with a JSON Schema) for the App Store (iPhone, iPad, Mac, Apple TV,
-  Vision Pro) and Google Play (phone, tablets, TV, Wear), with checklists for Steam and itch.io.
+  Vision Pro) and Google Play (phone, tablets, TV, Wear), with the Meta Horizon Store (Quest) checked and drafted for entering by hand, and checklists for Steam
+  and itch.io.
 - 📏 **Rules as data:** every limit, size, count and banned word has the store page it came from, the date it was
   checked and a status. An unverified rule only warns.
 - 👀 **Look first:** `push.py plan` reads the store and writes what would change; `push.py apply` does exactly

@@ -99,6 +99,9 @@ group for everything that opens a Play edit, cancelling none).
 
 ## Stores with no API
 
+The Meta Horizon Store has none either, but its listing is checked, built and previewed here, and `out/checklist.md`
+has every field drafted: [meta.md](meta.md).
+
 Steam and itch.io have no API that writes a store page (Steam's Web API only reads the store and sets build
 branches; itch.io's server-side API only reads, and butler uploads builds). **Write the checklist and stop:**
 each field's words, every graphic at its size with its file, screenshots in order, under the store's own field
