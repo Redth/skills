@@ -68,8 +68,8 @@ EXIT_ERRORS = 1
 EXIT_REFUSED = 2
 EXIT_USAGE = 3
 
-STORES = ("apple", "google")
-STORE_NAMES = {"apple": "App Store", "google": "Google Play", "design": "The set",
+STORES = ("apple", "google", "meta")
+STORE_NAMES = {"apple": "App Store", "google": "Google Play", "meta": "Meta Horizon Store", "design": "The set",
                "amazon": "Amazon Appstore", "steam": "Steam", "itch": "itch.io"}
 GOOGLE_SCREEN_SLOTS = ("phone", "tablet7", "tablet10", "tv", "wear")
 
@@ -502,11 +502,13 @@ class Inputs:
         return "phone", "guessed"
 
     def slot_for(self, store, target_id):
-        """The store slot a target fills: Apple's by its size, Play's by ``google_slot``."""
+        """The store slot a target fills: Apple's by its size, Play's by ``google_slot``, Meta's one set."""
         if store == "apple":
             return self.apple_slot(self.target_size(target_id))
         if store == "google":
             return self.google_slot(target_id)[0]
+        if store == "meta":
+            return "screenshots"
         return None
 
     def slot_kind(self, store, slot):
@@ -518,9 +520,10 @@ class Inputs:
         """True or False from ``store-listing.json``'s categories; ``None`` when there's no telling."""
         g = _get(self.listing, "stores", "google", "category")
         a = _get(self.listing, "stores", "apple", "categories", "primary")
-        if g is None and a is None:
+        m = _get(self.listing, "stores", "meta", "category")
+        if g is None and a is None and m is None:
             return None
-        return bool((isinstance(g, str) and g.upper().startswith("GAME")) or a == "GAMES")
+        return bool((isinstance(g, str) and g.upper().startswith("GAME")) or "GAMES" in (a, m))
 
     def relax(self):
         """``{rule id: reason}`` from ``store-listing.json``'s ``rules.relax``."""
@@ -1448,6 +1451,16 @@ class Check:
                             items = [f for f in items if in_range((f.get("width") or 0, f.get("height") or 0),
                                                                   rule.get("of"))]
                             noun = "screenshots that qualify (%s)" % describe_range(rule.get("of"))
+                        if rule.get("unique"):
+                            first = {}
+                            for f in items:
+                                path = self.inputs.path(f.get("path") or "")
+                                if not f.get("path") or not os.path.isfile(path):
+                                    continue
+                                same = first.setdefault(png.sha256(path), f)
+                                if same is not f:
+                                    self.report.add(store, rules.finding(
+                                        rule, self.where(f), "is the same picture as %s" % self.where(same)))
                         for finding in rules.check_count(rule, len(items), "%s %s" % (loc, s), noun):
                             self.report.add(store, finding)
 

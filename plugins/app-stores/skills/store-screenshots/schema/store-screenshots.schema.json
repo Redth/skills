@@ -226,7 +226,7 @@
       "additionalProperties": false,
       "properties": {
         "$comment": { "type": "string" },
-        "store": { "enum": ["apple", "google"] },
+        "store": { "enum": ["apple", "google", "meta"] },
         "width": { "type": "integer", "minimum": 64, "maximum": 8000 },
         "height": { "type": "integer", "minimum": 64, "maximum": 8000 },
         "capture": { "$comment": "The capture device whose captures feed this target.", "$ref": "#/$defs/id" },

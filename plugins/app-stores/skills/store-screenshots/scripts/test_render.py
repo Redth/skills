@@ -137,6 +137,16 @@ class ConfigTests(Base):
         cfg["stores"]["google"]["caption"] = False
         self.assertFalse(res.settings(shot, "play")["words"])
 
+    def test_meta_is_the_capture_alone_unless_a_config_says_otherwise(self):
+        cfg = kit.base_config()
+        cfg["shots"][0].update({"layout": "framed", "frame": "tablet"})
+        cfg["targets"]["quest"] = {"store": "meta", "width": 2560, "height": 1440, "capture": "phone"}
+        st = render.Resolver(cfg, os.path.join(self.tmp, "x.json")).settings(cfg["shots"][0], "quest")
+        self.assertEqual((st["layout"], st["frame"], st["words"]), ("gameplay", "none", False))
+        cfg["stores"]["meta"] = {"layout": "fullbleed"}
+        st = render.Resolver(cfg, os.path.join(self.tmp, "x.json")).settings(cfg["shots"][0], "quest")
+        self.assertEqual((st["layout"], st["frame"]), ("fullbleed", "none"))
+
     def test_string_and_capture_fallbacks_resolve(self):
         cfg = kit.base_config()
         cfg["locales"] = ["en-US", "de-DE"]

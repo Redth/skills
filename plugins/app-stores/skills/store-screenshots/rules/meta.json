@@ -1038,5 +1038,40 @@
       "UTILITIES": "Utilities",
       "COMPUTER_LINK": "Computer Link"
     }
+  },
+  "design": {
+    "$comment": "What the store allows in a screenshot's design (see google.json's). Meta's are the app itself with nothing added.",
+    "frames": {
+      "value": "forbidden",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "Screenshots show the app itself, unedited: no device frames."
+    },
+    "backgrounds": {
+      "value": "forbidden",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-asset-5/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "They fill the whole space: no added background, letterboxing or pillarboxing."
+    },
+    "captions": {
+      "value": "forbidden",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "No banners, badges, titles or marketing text on a screenshot."
+    },
+    "awards": {
+      "value": "forbidden",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "No badges on a screenshot or cover art."
+    }
   }
 }

@@ -1,7 +1,7 @@
 ---
 name: store-screenshots
 description: >
-  Use this skill to design App Store or Google Play screenshots for our app, add captions, a device frame
+  Use this skill to design App Store, Google Play or Meta Horizon Store (Quest) screenshots for our app, add captions, a device frame
   that fits, a tilt, a callout, a panorama or a foldable shown partly folded, render one design at every iPhone, iPad and Android size and in every
   language, fit or translate screenshot captions, check whether our screenshots read in search results, say
   what each store allows in a screenshot, plan which shots go first and what each says, make a game's

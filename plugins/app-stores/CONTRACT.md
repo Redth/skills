@@ -669,6 +669,8 @@ Beside `store-listing.json` usually; paths relative to it. Plain JSON, schema in
   keys), `targets` (null = all), layout options (`tilt`: `left`|`right`, `callout`: rect as fractions of the capture
   and a scale, `pair`: a second capture, `at`: `top`|`bottom` for `fullbleed`).
 - **Strings** per locale, falling back key by key to the primary locale (reported). Placeholders none.
+- **Meta targets** (`store: "meta"`, 2560×1440) render the capture alone unless `stores.meta` or the target says
+  otherwise: layout `gameplay`, frame `none`, no caption. The check makes anything added an error.
 - **Stores** override theme and per-shot settings for every target of that store (`frame`, `layout`, `caption`:
   `false` for no words, e.g. a store whose rules want none).
 - **Panorama** (optional): `{ "shots": [ids in order], "background": "path or null", "seam": 6 }` — those shots

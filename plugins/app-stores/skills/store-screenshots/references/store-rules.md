@@ -105,6 +105,24 @@ mention promotional images: ambiguous, so the check treats the screenshot words 
 point central, key elements out of the cut-off zones and the play button, no pure white, black or dark grey. Not a
 version 0.1 layout.
 
+## Meta Horizon Store (Quest)
+
+https://developers.meta.com/vr/resources/asset-guidelines/ and
+https://developers.meta.com/vr/resources/vrc-quest-asset-5/ (read 2026-12-03):
+
+- At least five screenshots, each different, 2560×1440 (16:9), PNG.
+- The app itself, sharp and unedited, filling the picture: **no titles, marketing text, badges, banners, frames or
+  backgrounds**, and no cover art. One or two may be mixed reality or third person.
+
+So a Meta target renders the capture alone (`gameplay`, no frame, no words) whatever the other stores' shots have, and
+needs no `stores.meta`:
+
+```json
+"quest": { "store": "meta", "width": 2560, "height": 1440, "capture": "quest" }
+```
+
+A capture smaller than that is shown enlarged, and the check warns: capture it again at the size.
+
 ## Steam (for reference; no rules data yet)
 
 https://partner.steamgames.com/doc/store/assets/standard and https://partner.steamgames.com/doc/store/assets/rules:
@@ -118,7 +136,7 @@ https://partner.steamgames.com/doc/store/assets/standard and https://partner.ste
 - Capsules carry the art, the name and an official subtitle only: no review scores, awards, logos or discount copy.
   Promotional text only in a 14-day artwork override, localised into every supported language.
 
-Version 0.1's targets are for the App Store and Google Play. Steam's screenshots are gameplay with no words, so
+Version 0.1's targets are for the App Store, Google Play and the Meta Horizon Store. Steam's screenshots are gameplay with no words, so
 they are the captures themselves at 1920×1080 or larger: check them against this list by eye.
 
 ## itch.io (for reference)
