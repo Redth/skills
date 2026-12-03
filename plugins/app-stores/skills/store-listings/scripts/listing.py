@@ -4,7 +4,7 @@
 Subcommands (run from the user's project; every one is offline):
 
     listing.py import --from fastlane|supply|triple-t|expo|live <path> [--out store-listing.json] [--platform P]
-    listing.py check  [--config store-listing.json] [--stores apple,google] [--json]
+    listing.py check  [--config store-listing.json] [--stores apple,google,meta] [--json]
     listing.py build  [--config store-listing.json] [--out out]
     listing.py preview [--config store-listing.json] [--out out] [--png]
     listing.py diff   [--config store-listing.json] [--existing existing] [--stores apple,google] [--json]
@@ -55,13 +55,15 @@ EXIT_ERRORS = 1
 EXIT_REFUSED = 2
 EXIT_USAGE = 3
 
-STORES = ("apple", "google")
+STORES = ("apple", "google", "meta")
 LATER_STORES = ("amazon", "steam", "itch")
-STORE_NAMES = {"apple": "App Store", "google": "Google Play", "config": "Config",
+STORE_NAMES = {"apple": "App Store", "google": "Google Play", "meta": "Meta Horizon Store", "config": "Config",
                "amazon": "Amazon Appstore", "steam": "Steam", "itch": "itch.io"}
 APPLE_PLATFORMS = ("IOS", "MAC_OS", "TV_OS", "VISION_OS")
 GOOGLE_SCREEN_SLOTS = ("phone", "tablet7", "tablet10", "tv", "wear")
 GOOGLE_GRAPHICS = ("icon", "featureGraphic", "tvBanner")
+META_GRAPHICS = ("heroCover", "coverLandscape", "coverSquare", "coverPortrait", "miniLandscape", "icon", "logo",
+                 "spatialIconForeground", "spatialIconBackground", "trailerCover")
 PICTURE_EXTS = (".png", ".jpg", ".jpeg")
 VIDEO_MIME = {".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/x-m4v"}
 
@@ -72,8 +74,11 @@ STORE_FIELDS = {
               "apple.description"),
     "google": ("google.title", "google.shortDescription", "google.fullDescription", "google.video",
                "google.releaseNotes", "altText.featureGraphic"),
+    "meta": ("meta.name", "meta.shortDescription", "meta.longDescription", "meta.keywords"),
 }
-LOCALE_PREFIXES = ("apple.", "google.", "altText.")
+LOCALE_PREFIXES = ("apple.", "google.", "altText.", "meta.")
+# Store descriptions that take the same locale's shared ``description`` when they aren't set.
+SHARED_DESCRIPTION = ("apple.description", "google.fullDescription", "meta.longDescription")
 
 # App Store Connect keeps these per platform (a version's words): ``locales.<loc>.apple.platforms.<P>.<field>``
 # overrides them for one platform. ``name`` and ``subtitle`` are the app's (appInfo), the same on every platform.
@@ -300,9 +305,9 @@ class Listing:
         return (self.data.get("stores") or {}).get(name) or {}
 
     def store_primary(self, store):
-        """A store's primary locale: ``stores.apple.primaryLocale`` or ``stores.google.defaultLanguage``, else the
-        config's ``primaryLocale``."""
-        key = {"apple": "primaryLocale", "google": "defaultLanguage"}.get(store)
+        """A store's primary locale: ``stores.apple.primaryLocale``, ``stores.google.defaultLanguage`` or
+        ``stores.meta.primaryLocale``, else the config's ``primaryLocale``."""
+        key = {"apple": "primaryLocale", "google": "defaultLanguage", "meta": "primaryLocale"}.get(store)
         return (self.store(store).get(key) if key else None) or self.primary
 
     def store_locale_codes(self, store):
@@ -383,9 +388,35 @@ class Listing:
         g = self.store("google").get("graphics") or {}
         return collections.OrderedDict((k, g[k]) for k in GOOGLE_GRAPHICS if g.get(k))
 
+    def meta_graphic_paths(self, name):
+        """``{locale or None: path}`` for a Meta graphic: ``None`` for one file shared by every locale."""
+        value = (self.store("meta").get("graphics") or {}).get(name)
+        if isinstance(value, dict):
+            return collections.OrderedDict((k, v) for k, v in value.items() if v)
+        return collections.OrderedDict([(None, value)] if value else [])
+
+    def meta_graphic(self, name, loc):
+        """The ``Picture`` for a Meta graphic in a locale (its own file, else the store's primary locale's, else the
+        config's primary's), or None when the config names none or the file is missing."""
+        paths = self.meta_graphic_paths(name)
+        for from_loc in [None] + self.fallback_order(loc, "meta"):
+            if not paths.get(from_loc):
+                continue
+            path = self.abspath(paths[from_loc])
+            if not os.path.isfile(path):
+                return None
+            info, err = self.picture_info(path)
+            shared = from_loc is None
+            pic = Picture(None, name, path, self.relpath(path), None if shared else loc, from_loc, info, err)
+            pic.slot = name
+            return pic
+        return None
+
     def is_game(self, store):
-        """True when the app's category is a game (Apple ``GAMES``, Play ``GAME_*``). Play's category is
+        """True when the app's category is a game (Apple and Meta ``GAMES``, Play ``GAME_*``). Play's category is
         optional: without it, Apple's is used, else it's taken as not a game."""
+        if store == "meta" and self.store("meta").get("category"):
+            return self.store("meta")["category"] == "GAMES"
         apple_cat = (self.store("apple").get("categories") or {}).get("primary")
         google_cat = self.store("google").get("category")
         if store == "google" and google_cat:
@@ -419,17 +450,18 @@ class Listing:
         """A locale field's value after fallback, and the locale it came from: ``(value, locale)``.
 
         A field is looked for in the locale, then the store's primary locale, then the config's
-        (``fallback_order``; the store is the path's own, ``apple.``/``google.``/``altText.``, unless given).
-        ``apple.description`` and ``google.fullDescription`` take the same locale's shared ``description``
+        (``fallback_order``; the store is the path's own, ``apple.``/``google.``/``altText.``/``meta.``, unless given).
+        The stores' own descriptions (``SHARED_DESCRIPTION``) take the same locale's shared ``description``
         before moving on (so a translated shared description beats the primary's store-specific one). With a
         ``platform``, an Apple version field (``APPLE_PLATFORM_PATHS``) first takes that platform's override
-        (``locales.<loc>.apple.platforms.<P>.<field>``) at each step. ``apple.name`` ends at ``app.name``,
+        (``locales.<loc>.apple.platforms.<P>.<field>``) at each step. ``apple.name`` and ``meta.name`` end at ``app.name``,
         ``apple.marketingUrl``/``supportUrl`` at ``app.urls`` (locale ``None``). ``(None, None)`` when nothing
         sets it.
         """
         if store is None:
             store = "apple" if path.startswith("apple.") else (
-                "google" if path.startswith(("google.", "altText.")) else None)
+                "google" if path.startswith(("google.", "altText.")) else (
+                    "meta" if path.startswith("meta.") else None))
         order = self.fallback_order(loc, store)
         cands = []
         if path == "description":
@@ -442,13 +474,13 @@ class Listing:
                 if group == "apple" and field in APPLE_URL_FIELDS:
                     continue  # a URL is set per platform, or app-wide in app.urls
                 cands.append((l, group, field))
-                if path in ("apple.description", "google.fullDescription"):
+                if path in SHARED_DESCRIPTION:
                     cands.append((l, None, "description"))
         for l, g, f in cands:
             value = self._raw(l, g, f)
             if value is not None:
                 return value, l
-        if path == "apple.name":
+        if path in ("apple.name", "meta.name"):
             return (self.data.get("app") or {}).get("name"), None
         if path.startswith("apple.") and path[6:] in APPLE_URL_FIELDS:
             return ((self.data.get("app") or {}).get("urls") or {}).get(APPLE_URL_FIELDS[path[6:]]), None
@@ -724,8 +756,14 @@ def validate_config(listing, report):
             if s not in screens:
                 report.add(CONFIG_STORE, config_finding(
                     "config.screens", "stores.google.slots.%s" % slot, "names %r, which isn't in screens" % s))
+    if listing.enabled("meta"):
+        s = listing.store("meta").get("screen")
+        if s and s not in screens:
+            report.add(CONFIG_STORE, config_finding(
+                "config.screens", "stores.meta.screen", "names %r, which isn't in screens" % s))
     for store, key, rid in (("apple", "primaryLocale", "config.primary_locale"),
-                            ("google", "defaultLanguage", "config.default_language")):
+                            ("google", "defaultLanguage", "config.default_language"),
+                            ("meta", "primaryLocale", "config.primary_locale")):
         if not listing.enabled(store):
             continue
         listed = listing.store(store).get("locales")
@@ -789,7 +827,7 @@ def validate_config(listing, report):
 
 def _store_files(listing, store):
     """(config path, file) pairs a store's section names, other than the Play graphics (whose absence is a
-    store rule's finding)."""
+    store rule's finding; Meta's are mostly optional, so a wrong path has to be caught here)."""
     out = []
     if store == "apple":
         a = listing.store("apple")
@@ -804,6 +842,11 @@ def _store_files(listing, store):
                     continue
                 for loc, rel in (value.items() if isinstance(value, dict) else [(None, value)]):
                     out.append(("stores.apple.platforms.%s.creative.%s%s" % (p, key, "." + loc if loc else ""), rel))
+    elif store == "meta":
+        for name in META_GRAPHICS:
+            for loc, rel in listing.meta_graphic_paths(name).items():
+                out.append(("stores.meta.graphics.%s%s" % (name, "." + loc if loc else ""), rel))
+        out.append(("stores.meta.trailer", listing.store("meta").get("trailer")))
     else:
         g = listing.store("google")
         if g.get("dataSafetyCsv"):
@@ -958,9 +1001,41 @@ class StoreCheck:
                         by_slot[name] = [pic]
             self.pictures[(None, loc)] = by_slot
 
+    def assign_meta(self):
+        """Put the shots of ``stores.meta.screen`` in Meta's one screenshot slot, and each graphic in its own."""
+        screen = self.listing.store("meta").get("screen")
+        for loc in self.locales:
+            by_slot = collections.OrderedDict([("screenshots", [])])
+            for shot in self.listing.shots_for("meta", screen) if screen else []:
+                pic = self.listing.picture(loc, screen, shot, "meta")
+                if pic is None:
+                    if loc == self.primary:
+                        self.missing_shots.append((None, screen, shot))
+                    continue
+                if pic.fell_back:
+                    self.report.fallback("meta", loc, "screenshot %s/%s" % (screen, shot), pic.from_locale, pic.rel)
+                if pic.info is None:
+                    self.unreadable.append(pic)
+                    continue
+                pic.slot = "screenshots"
+                by_slot["screenshots"].append(pic)
+            for name in META_GRAPHICS:
+                pic = self.listing.meta_graphic(name, loc)
+                if pic is None:
+                    continue
+                if pic.locale is not None and pic.fell_back:
+                    self.report.fallback("meta", loc, name, pic.from_locale, pic.rel)
+                if pic.info is None:
+                    self.unreadable.append(pic)
+                else:
+                    by_slot[name] = [pic]
+            self.pictures[(None, loc)] = by_slot
+
     def slots_in_play(self, platform, loc):
         """The slots that count as used: Apple's with pictures in that locale; Play's screenshot slots the
-        config fills and the graphics it sets."""
+        config fills and the graphics it sets; Meta's screenshots (always asked for) and the graphics it has."""
+        if self.store == "meta":
+            return set(k for k, v in (self.pictures.get((platform, loc)) or {}).items() if v or k == "screenshots")
         if self.store == "apple":
             return set(k for k, v in (self.pictures.get((platform, loc)) or {}).items() if v)
         used = set(self.listing.google_slots())
@@ -996,6 +1071,8 @@ class StoreCheck:
                     plats = [platform] if platform else self.listing.apple_platforms()
                     ok = any(self.listing.screen_kind(s) == want for p in plats
                              for s in self.listing.platform_screens(p))
+                elif self.store == "meta":
+                    ok = self.listing.screen_kind(self.listing.store("meta").get("screen")) == want
                 else:
                     ok = any(self.listing.screen_kind(s) == want for s in self.listing.google_slots().values())
             elif key == "slotUsed":
@@ -1041,6 +1118,8 @@ class StoreCheck:
                     "config.platforms", "stores.apple.platforms",
                     "no platform is shipped (IOS, MAC_OS, TV_OS and VISION_OS are all null)", "warning"))
             self.assign_apple()
+        elif self.store == "meta":
+            self.assign_meta()
         else:
             self.assign_google()
         self.field_fallbacks()
@@ -1201,8 +1280,9 @@ class StoreCheck:
                     out.append(rules.finding(rule, "%s.%s" % (where, key), problem))
             return out
         if isinstance(table, dict):
-            # subcategories: by the category beside them (primarySubcategories -> primary)
-            parent_key = field.rsplit(".", 1)[-1].replace("Subcategories", "")
+            # subcategories: by the category beside them (primarySubcategories -> primary; Meta's genres -> category)
+            last = field.rsplit(".", 1)[-1]
+            parent_key = "category" if last == "genres" else last.replace("Subcategories", "")
             parent = self.listing.root_value(field.rsplit(".", 1)[0] + "." + parent_key)
             allowed = table.get(parent) if parent else None
             items = value if isinstance(value, list) else [value]
@@ -1276,6 +1356,12 @@ class StoreCheck:
         if kind in ("size", "format"):
             self.file_rule(rule)
             return
+        if kind == "video" and self.store == "meta":
+            rel = self.listing.store("meta").get("trailer")
+            if rel:
+                for f in self.check_video(rule, None, None, {"file": rel}, "trailer", None):
+                    self.report.add(self.store, f)
+            return
         if kind not in ("count", "required"):
             self.report.skip(self.store, rule, "a %s rule on slots isn't something this script checks" % kind)
             return
@@ -1319,6 +1405,15 @@ class StoreCheck:
                     items = [p for p in items if in_range(p.size, rule.get("of"))]
                     noun = "pictures that qualify (%s)" % describe_range(rule.get("of"))
                 where = members[0] if len(members) == 1 else "%s (%s)" % (key, " + ".join(members))
+                if rule.get("unique"):
+                    first = {}
+                    for p in items:
+                        same = first.setdefault(png.sha256(p.path), p)
+                        if same is not p:
+                            self.report.add(self.store, rules.finding(
+                                rule, p.rel, "is the same picture as %s" % same.rel))
+                    if rule.get("min") is None and rule.get("max") is None:
+                        continue
                 for f in rules.check_count(rule, len(items), "%s %s" % (here, where), noun):
                     self.report.add(self.store, f)
 
@@ -1339,6 +1434,11 @@ class StoreCheck:
             if rel:
                 return "%s (stores.google.graphics.%s) doesn't exist: put the %s %s there" % (rel, name, sizes, name)
             return "has no %s: set stores.google.graphics.%s to a %s file" % (name, name, sizes)
+        if self.store == "meta" and slots[0] in META_GRAPHICS:
+            slot = self.slots.get(slots[0]) or {}
+            return ("has no %s: ask the user for a %s PNG, or for the direction to design one, and set "
+                    "stores.meta.graphics.%s" % (slot.get("name", slots[0]).lower(), " or ".join(
+                        _size_text(x) for x in slot.get("sizes") or []), slots[0]))
         return "has no picture for %s" % (" or ".join(parts))
 
     def _all_pictures(self, rule):
@@ -1521,17 +1621,19 @@ class StoreCheck:
         rel = item.get("file")
         path = self.listing.abspath(rel)
         where = rel
+        noun = "trailers" if self.store == "meta" else "previews"
         if not os.path.isfile(path):
             return []  # config.files reports it
         out = []
         if why and rule.get("codecs"):
             out.append(rules.finding(rule, where, "can't be placed: " + why))
-        elif slot and (self.slots.get(slot) or {}).get("preview") is None and rule.get("codecs"):
+        elif self.store == "apple" and slot and (self.slots.get(slot) or {}).get("preview") is None \
+                and rule.get("codecs"):
             out.append(rules.finding(rule, where, "%s takes no app previews" % slot))
         ext = os.path.splitext(path)[1].lower().lstrip(".")
         if rule.get("containers") and ext not in rule.get("containers"):
-            out.append(rules.finding(rule, where, "is a .%s file; previews are %s" % (
-                ext, ", ".join("." + c for c in rule.get("containers")))))
+            out.append(rules.finding(rule, where, "is a .%s file; %s are %s" % (
+                ext, noun, ", ".join("." + c for c in rule.get("containers")))))
         if rule.get("maxBytes") is not None and os.path.getsize(path) > rule.get("maxBytes"):
             out.append(rules.finding(rule, where, "is %d bytes; at most %d" % (
                 os.path.getsize(path), rule.get("maxBytes"))))
@@ -1551,8 +1653,8 @@ class StoreCheck:
             out.append(rules.finding(rule, where, "ffprobe couldn't read it: %s" % probe))
             return out
         if rule.get("codecs") and probe.get("codec") not in rule.get("codecs"):
-            out.append(rules.finding(rule, where, "is %s; previews are %s" % (
-                probe.get("codec") or "an unknown codec", " or ".join(rule.get("codecs")))))
+            out.append(rules.finding(rule, where, "is %s; %s are %s" % (
+                probe.get("codec") or "an unknown codec", noun, " or ".join(rule.get("codecs")))))
         if rule.get("fps") is not None and probe.get("fps") and probe["fps"] > rule.get("fps") + 0.01:
             out.append(rules.finding(rule, where, "runs at %.2f fps; at most %g" % (probe["fps"], rule.get("fps"))))
         secs = probe.get("seconds")
@@ -1569,8 +1671,8 @@ class StoreCheck:
             else:
                 sizes, orientation = rule.get("sizes") or [], rule.get("orientation")
             if sizes and not fits(size, sizes, orientation):
-                out.append(rules.finding(rule, where, "is %s; %s previews are %s" % (
-                    _size_text(size), slot, ", ".join(_size_text(s) for s in accepted_sizes(sizes, orientation)))))
+                out.append(rules.finding(rule, where, "is %s; %s are %s" % (
+                    _size_text(size), noun if self.store == "meta" else slot + " previews", ", ".join(_size_text(s) for s in accepted_sizes(sizes, orientation)))))
         if rule.get("audioRequired") and not probe.get("audio"):
             out.append(rules.finding(rule, where, "has no audio track"))
         return out
@@ -1687,7 +1789,7 @@ def run_check(config_path, stores=None):
     if stores:
         unknown = [s for s in stores if s not in STORES + LATER_STORES]
         if unknown:
-            raise UsageError("unknown store %s (apple, google)" % ", ".join(unknown))
+            raise UsageError("unknown store %s (apple, google, meta)" % ", ".join(unknown))
     if not validate_config(listing, report):
         return report, listing, {}
     wanted = [s for s in (stores or STORES)]
@@ -1708,7 +1810,7 @@ def run_check(config_path, stores=None):
         check.run()
         checks[store] = check
     if not report.stores:
-        report.notes.append("no store is enabled: set stores.apple.enabled or stores.google.enabled")
+        report.notes.append("no store is enabled: set stores.apple.enabled, stores.google.enabled or stores.meta.enabled")
     for store in LATER_STORES:
         if not stores and listing.enabled(store):
             report.notes.append("%s is enabled; it has no listing API here: its checklist is in "
@@ -2146,6 +2248,9 @@ def run_build(config_path, out, now=None):
     stamp = now or datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
     manifest["builtAt"] = stamp.strftime("%Y-%m-%dT%H:%M:%SZ")
     manifest["config"] = os.path.relpath(listing.path, os.path.dirname(os.path.abspath(out))).replace(os.sep, "/")
+    if "meta" in checks:
+        del checks["meta"]
+        report.notes.append("the Meta Horizon Store is checked only: its build isn't here yet")
     web_only = []
     if "apple" in checks:
         manifest["apple"], web_only = build_apple(listing, checks["apple"], out)
@@ -2216,7 +2321,7 @@ def parser():
                           "else IOS)")
     chk = sub.add_parser("check", help="check the config against each enabled store's rules")
     chk.add_argument("--config", default="store-listing.json")
-    chk.add_argument("--stores", help="comma-separated: apple,google (default: every enabled store)")
+    chk.add_argument("--stores", help="comma-separated: apple,google,meta (default: every enabled store)")
     chk.add_argument("--json", action="store_true", help="print the findings as JSON")
     bld = sub.add_parser("build", help="check, then write out/ (fastlane layouts, listing.json, checklist.md)")
     bld.add_argument("--config", default="store-listing.json")

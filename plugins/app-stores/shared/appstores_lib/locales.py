@@ -279,12 +279,20 @@ def google(code):
     return _resolve(code, "Google Play", GOOGLE, _GOOGLE_ALIASES, _GOOGLE_DEFAULTS)
 
 
+def meta(code):
+    """Return a BCP 47 locale in its usual case: the Meta Horizon Store publishes no list of its listing languages
+    (they're chosen by name in its dashboard), so there's no table to check against."""
+    return canonical(code)
+
+
 def for_store(store, code):
-    """``apple(code)`` or ``google(code)`` by the store's name (``apple`` or ``google``)."""
+    """``apple(code)``, ``google(code)`` or ``meta(code)`` by the store's name."""
     if store == "apple":
         return apple(code)
     if store == "google":
         return google(code)
+    if store == "meta":
+        return meta(code)
     raise LocaleError("no locale table for the store %r" % (store,))
 
 

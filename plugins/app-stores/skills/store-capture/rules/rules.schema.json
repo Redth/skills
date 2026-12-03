@@ -7,7 +7,7 @@
   "properties": {
     "$schema": { "type": "string" },
     "$comment": { "type": "string" },
-    "store": { "enum": ["apple", "google", "amazon", "steam", "itch"] },
+    "store": { "enum": ["apple", "google", "meta", "amazon", "steam", "itch"] },
     "checked": { "$ref": "#/$defs/date" },
     "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
     "slots": { "type": "object" },
@@ -19,6 +19,7 @@
   "anyOf": [
     { "properties": { "store": { "const": "apple" }, "slots": { "$ref": "#/$defs/appleSlots" } } },
     { "properties": { "store": { "const": "google" }, "slots": { "$ref": "#/$defs/googleSlots" } } },
+    { "properties": { "store": { "const": "meta" }, "slots": { "$ref": "#/$defs/metaSlots" } } },
     { "properties": { "store": { "enum": ["amazon", "steam", "itch"] } } }
   ],
   "$defs": {
@@ -136,7 +137,7 @@
         "id": {
           "$comment": "<store>.<area>.<what>, lower case and underscores; stable forever (configs relax rules by id).",
           "type": "string",
-          "pattern": "^(apple|google|amazon|steam|itch)(\\.[a-z0-9_]+){2,}$"
+          "pattern": "^(apple|google|meta|amazon|steam|itch)(\\.[a-z0-9_]+){2,}$"
         },
         "kind": { "enum": ["limit", "count", "size", "format", "words", "required", "video", "pattern", "enum", "checklist"] },
         "applies": { "$ref": "#/$defs/applies" },
@@ -305,6 +306,26 @@
         "note": { "type": "string" }
       },
       "oneOf": [ { "required": ["range"] }, { "required": ["sizes"] } ]
+    },
+    "metaSlots": {
+      "$comment": "Keyed by 'screenshots', 'trailer' or a key of stores.meta.graphics. Nothing is sent: the name is the dashboard's.",
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-zA-Z0-9]*$": {
+          "type": "object",
+          "required": ["group", "name", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "group": { "enum": ["screenshots", "graphics", "video"] },
+            "name": { "$ref": "#/$defs/nonEmptyString" },
+            "sizes": { "$ref": "#/$defs/sizeList" },
+            "orientation": { "$ref": "#/$defs/orientation" },
+            "status": { "$ref": "#/$defs/status" },
+            "note": { "type": "string" }
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "categories": {
       "$comment": "The store's category ids. Apple: primary (top-level ids), subcategories (parent id -> its subcategory ids), maxSubcategories. Google: ids, names (id -> Google's name), maxTags.",

@@ -1,6 +1,6 @@
 # Rules data: `rules/<store>.json`
 
-Each store's rules are data, one file a store (`apple.json`, `google.json`; Amazon, Steam and itch.io to
+Each store's rules are data, one file a store (`apple.json`, `google.json`, `meta.json`; Amazon, Steam and itch.io to
 follow), validated by `rules/rules.schema.json`. `listing.py check` runs every rule of every enabled store on the
 resolved words and the screenshot files. Nothing is hard-coded in the scripts that a store could change.
 

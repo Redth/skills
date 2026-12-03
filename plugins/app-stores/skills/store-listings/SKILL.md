@@ -1,17 +1,16 @@
 ---
 name: store-listings
 description: >
-  Use this skill to set up our App Store / Google Play listing, start from the listing that's live now (read it
-  from the stores, even without API keys), update the store description, subtitle,
-  keywords, promotional text or what's new, check our store listing against the App Store and Play rules
-  before we submit, preview how our store pages will look, see what would change on the App Store or Play
-  compared with what's live,
-  send the new listing to the App Store or Google Play, import our fastlane / supply / Gradle Play Publisher /
-  Expo store.config.json metadata, help answer App Privacy, Play Data safety, the age rating or content
-  rating, or say what Steam or itch.io need for our store page. Any app, any stack (iPhone, iPad, Apple TV,
-  Mac, Android phones, tablets, TV, Wear). Do not use for designing or captioning screenshots, capturing
-  screenshots from a simulator, emulator or device, uploading builds or TestFlight, code signing, in-app
-  purchases or pricing, or ASO keyword research.
+  Use this skill to set up our App Store / Google Play listing, start from the listing that's live now (even
+  without API keys), update the store description, subtitle, keywords, promotional text or what's new, check our
+  store listing against the App Store and Play rules before we submit, preview how our store pages will look,
+  see what would change on the App Store or Play compared with what's live, send the new listing to the App
+  Store or Google Play, import our fastlane / supply / Gradle Play Publisher / Expo store.config.json metadata,
+  help answer App Privacy, Play Data safety, the age rating or content rating, check our Meta Horizon Store
+  (Quest) listing, or say what Steam or itch.io need. Any app, any stack (iPhone, iPad, Apple TV, Mac, Android
+  phones, tablets, TV, Wear, Quest). Do not use for designing or captioning screenshots, capturing screenshots
+  from a simulator, emulator or device, uploading builds or TestFlight, code signing, in-app purchases or
+  pricing, or ASO keyword research.
 license: MIT
 ---
 
@@ -94,10 +93,12 @@ The scripts are in this skill's `scripts/` folder; run them with `python3`, from
    - **Primary locale and locales:** each store has its own primary (it may not be `en-US`) and its own
      languages: `stores.apple.primaryLocale`, `stores.google.defaultLanguage` and `stores.<store>.locales`. Write
      to the store's primary locale; don't give a store a language it has no listing in unless the user wants one.
+   - **Meta Horizon Store (Quest):** ask for the comfort rating, the age group and the cover art (supplied by the
+     user, or designed to their direction); never guess or invent them ([references/meta.md](references/meta.md)).
    - **Per platform:** App Store Connect keeps a version's words (description, keywords, promotional text, What's
      New, URLs) per Apple platform. Where one platform needs its own (Apple TV's controller sentence), write it in
      `locales.<loc>.apple.platforms.<P>` rather than changing every platform's words.
-2. **Check:** `listing.py check [--stores apple,google]`. Errors stop everything after. **A failing check means
+2. **Check:** `listing.py check [--stores apple,google,meta]`. Errors stop everything after. **A failing check means
    editing the config (the words, the pictures), not the rule.** Only if the store's cited page now says
    otherwise does a rule change, and then upstream with its source and date
    ([references/rules-data.md](references/rules-data.md)). A rule the user decides not to follow goes in
@@ -174,6 +175,7 @@ The short form; the reasons are in [references/agent-rules.md](references/agent-
 | [rules-data.md](references/rules-data.md) | the rules files' format, statuses, relaxing, updating a rule |
 | [apple.md](references/apple.md) | App Store: slots, what's app-level vs per version, the API, roles, quirks |
 | [google.md](references/google.md) | Google Play: slots and graphics, edits, permissions, quirks |
+| [meta.md](references/meta.md) | Meta Horizon Store (Quest): words, pictures, the answers only the user has; no listing API |
 | [words.md](references/words.md) | limits and how each counts, price words by field, other platforms, What's New |
 | [forms.md](references/forms.md) | App Privacy, Data safety, age and content ratings: the stores' definitions, quoted and dated |
 | [sending.md](references/sending.md) | plan and apply, retries, Play's one open edit, review in progress, stores with no API |
