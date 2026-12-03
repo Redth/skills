@@ -114,6 +114,14 @@
       "status": "verified"
     },
     {
+      "id": "quest.orientation",
+      "severity": "error",
+      "message": "has screenOrientation %(value)s on the activity that launches it; Meta's upload tool turns away an immersive app that isn't plain landscape (0): auto-rotation is userLandscape (11)",
+      "source": "https://developers.meta.com/vr/resources/publish-reference-platform-command-line-utility/",
+      "checked": "2026-12-03",
+      "status": "observed"
+    },
+    {
       "id": "quest.supported_devices",
       "severity": "error",
       "message": "doesn't say which headsets it supports (com.oculus.supportedDevices)",

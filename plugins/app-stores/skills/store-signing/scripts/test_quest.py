@@ -77,6 +77,13 @@ class Check(Base):
     def test_an_older_target_only_warns(self):
         self.assertEqual(self.ids(target=32), [])
 
+    def test_auto_rotation_is_warned_about(self):
+        kit.write_apk(self.apk, orientation=11)
+        code, out = self.run_quest("check", self.apk)
+        self.assertEqual(code, 0)
+        self.assertIn("[quest.orientation] (observed)", out)
+        self.assertNotIn("quest.orientation", self.run_quest("check", kit.write_apk(self.apk))[1])
+
     def test_updates_go_up_and_keep_their_key(self):
         _, out = self.run_quest("check", self.apk, "--last-version-code", "12", "--cert", "00" * 32)
         self.assertIn("[quest.version_code]", out)

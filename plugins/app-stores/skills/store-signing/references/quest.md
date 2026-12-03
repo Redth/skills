@@ -14,6 +14,8 @@ Seen in 211.0.0:
 - It contacts Meta before it checks anything, even with `--validate`, so it has no offline dry run. `quest.py plan` is ours.
 - **The credential can only be an argument.** `--config` can't read any file, so other processes on the machine can see the
   secret while the tool runs. Upload from a machine you trust, and reset the secret in the dashboard if it leaks.
+- It turned away an immersive APK whose launch activity auto-rotates ("APK screen orientation is not landscape"), before
+  uploading any of it. The manifest page doesn't mention it. In Unity: Default Orientation, Landscape Left.
 - Without an age group the build becomes a draft; `quest.py` always sends one.
 
 ## Channels

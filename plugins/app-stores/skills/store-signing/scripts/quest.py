@@ -98,6 +98,8 @@ def check(info, size, last_code=None, cert=None):
         add("headtracking")
     if not info["launchers"] or not all(info["launchers"]):
         add("recents")
+    if info["immersive"] and any(o != 0 for o in info["orientations"]):
+        add("orientation", ", ".join(str(o) for o in info["orientations"]))
     if not info["supportedDevices"]:
         add("supported_devices")
     own = "https://developers.meta.com/vr/resources/publish-content-updating/"
@@ -126,7 +128,7 @@ def print_check(path, info, findings):
         os.path.basename(path), info["package"], info["versionName"], info["versionCode"],
         "immersive" if info["immersive"] else "2D", info["minSdk"], info["targetSdk"], info["certSha256"] or "nothing"))
     for f in findings:
-        print("  %s: %s [%s]%s" % (f.severity, f.message, f.id, "" if f.status == "verified" else " (unverified)"))
+        print("  %s: %s [%s]%s" % (f.severity, f.message, f.id, "" if f.status == "verified" else " (%s)" % f.status))
     print("Result: %d errors, %d warnings. The signature was found, not verified (apksigner verify does that)." % (
         len([f for f in findings if f.severity == "error"]), len([f for f in findings if f.severity == "warning"])))
 

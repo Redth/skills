@@ -12,7 +12,8 @@ import zipfile
 
 IDS = {"name": 0x01010003, "value": 0x01010024, "debuggable": 0x0101000F, "minSdkVersion": 0x0101020C,
        "targetSdkVersion": 0x01010270, "versionCode": 0x0101021B, "versionName": 0x0101021C,
-       "installLocation": 0x010102B7, "required": 0x0101028E, "excludeFromRecents": 0x01010017}
+       "installLocation": 0x010102B7, "required": 0x0101028E, "excludeFromRecents": 0x01010017,
+       "screenOrientation": 0x0101001E}
 
 
 def axml(tree):
@@ -61,10 +62,10 @@ def part(*items):
 
 
 def write_apk(path, code=12, min_sdk=32, target=34, location=0, debuggable=False, vr=True, tracking=True, recents=True,
-              devices="quest3|quest3s", abis=("arm64-v8a",), cert=b"a made-up certificate", scheme=0x7109871A):
+              devices="quest3|quest3s", abis=("arm64-v8a",), cert=b"a made-up certificate", scheme=0x7109871A, orientation=0):
     """An APK that passes every check, unless told otherwise."""
     category = [("category", {"name": "com.oculus.intent.category.VR"}, [])] if vr else []
-    activity = ("activity", {"name": ".Main", "excludeFromRecents": recents}, [
+    activity = ("activity", {"name": ".Main", "excludeFromRecents": recents, "screenOrientation": orientation}, [
         ("intent-filter", {}, [("action", {"name": "android.intent.action.MAIN"}, [])] + category)])
     meta = [("meta-data", {"name": "com.oculus.supportedDevices", "value": devices}, [])] if devices else []
     features = [("uses-feature", {"name": "android.hardware.vr.headtracking", "required": True}, [])] if tracking else []
