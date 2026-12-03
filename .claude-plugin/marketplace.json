@@ -29,7 +29,8 @@
         "./plugins/app-stores/skills/store-listings",
         "./plugins/app-stores/skills/store-screenshots",
         "./plugins/app-stores/skills/store-capture",
-        "./plugins/app-stores/skills/store-previews"
+        "./plugins/app-stores/skills/store-previews",
+        "./plugins/app-stores/skills/store-signing"
       ]
     }
   ]

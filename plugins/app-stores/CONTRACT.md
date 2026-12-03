@@ -6,7 +6,7 @@ Build to it; change it here first if it must change.
 `app-stores` takes an app's store presence from one config to the stores it's on: the App Store, Google Play, the
 Meta Horizon Store (Quest; no listing API, so checked here and entered by hand) and, to follow, the Amazon Appstore,
 Steam and itch.io. Any app, any stack. Proposal issues: #11
-(`store-listings`), #12 (`store-screenshots`), #13 (`store-capture`), #33 (`store-previews`); to follow: #14 (`store-signing`), #15
+(`store-listings`), #12 (`store-screenshots`), #13 (`store-capture`), #33 (`store-previews`), #14 (`store-signing`); to follow: #15
 (`game-achievements`).
 
 Hard constraints everywhere:
@@ -20,7 +20,8 @@ Hard constraints everywhere:
    (`api.appstoreconnect.apple.com`, Apple's upload hosts it's told to use, `oauth2.googleapis.com`,
    `androidpublisher.googleapis.com`; for `pull`, also Apple's public `itunes.apple.com`, Apple's image and media
    CDN `*.mzstatic.com` and Play's image hosts `play-lh.googleusercontent.com` and `lhN.googleusercontent.com`), and
-   only `push.py apply` writes. `push.py pull` only reads, like `plan`.
+   only `push.py apply` writes. `push.py pull` only reads, like `plan`. `store-signing`'s `quest.py apply` runs Meta's
+   own command-line tool, which reaches Meta; nothing else in that skill reaches a network.
 3. **Privacy.** No real names, emails, ids, hosts, paths or keys in anything committed: examples use the
    invented app below. Secrets come from environment variables, never the config.
 4. **Self-contained skills.** A skill references only files inside its own folder. Code and data two skills
@@ -1272,6 +1273,23 @@ fading in, radius `r + pad`). The page draws headlines, touches and the end card
 
 Exit codes: 0; 1 (a render or ffmpeg failed); 3 (usage/env: an invalid edit, an unknown mark, keys out of
 order, a missing frame file, a frame number out of range, no Chrome, no ffmpeg for a master).
+
+## 12. `store-signing`
+
+Proposal issue #14. Version 0.1 does Meta Quest builds; the rest of #14 is to follow, one store at a time.
+
+- `scripts/apk.py`: `read(path)`, an APK's manifest, native code and signing block from the file alone.
+- `rules/quest-build.json` (the skill's own, not shared): what Meta asks of a build, each rule with `id` (`quest.…`),
+  `severity`, `message`, `source`, `checked`, `status`. A rule that isn't `verified` only warns.
+- `scripts/quest.py`: `check APK`; `plan APK --channel C` and `move --from A|--build-id ID --to C` (offline: they write
+  `plan-quest.json`); `apply PLAN` (runs `ovr-platform-util`). Exit 0 done, 1 a check error or the tool's failure, 2 a
+  refusal (production under any name; an APK that changed since its plan), 3 usage.
+- The plan: `version`, `store` (`meta`), `kind` (`upload`|`move`), `appId`, `ageGroup`, `channel`, and for an upload `apk`,
+  `sha256`, `package`, `versionName`, `versionCode`, `certSha256`, `notes`, `draft`, `accepted`; for a move `from`, `buildId`.
+- The app's id and age group come from flags, `META_APP_ID`/`META_AGE_GROUP` or `store-listing.json`, never a default.
+  Credentials: `META_APP_SECRET` or `META_USER_TOKEN`, from the environment, never printed or written.
+
+---
 
 ## 9. Versioning
 
