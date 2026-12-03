@@ -1,0 +1,12 @@
+[
+  {"query": "Upload this APK to our Quest alpha channel.", "should_trigger": true},
+  {"query": "Is this APK ready for the Meta Horizon Store?", "should_trigger": true},
+  {"query": "Move the Quest build from beta to the release candidate channel.", "should_trigger": true},
+  {"query": "Why did Meta reject our APK's manifest?", "should_trigger": true},
+  {"query": "Set up CI so we can send Quest builds to testers.", "should_trigger": true},
+  {"query": "Upload this build to TestFlight.", "should_trigger": false},
+  {"query": "Write our Meta Horizon Store description.", "should_trigger": false},
+  {"query": "Take screenshots of our Quest app.", "should_trigger": false},
+  {"query": "Build our Unity project for Quest.", "should_trigger": false},
+  {"query": "Make cover art for our Quest store page.", "should_trigger": false}
+]

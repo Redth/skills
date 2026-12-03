@@ -36,6 +36,7 @@ SYNC = {
     "store-screenshots": ("appstores_lib", "rules"),
     "store-capture": ("appstores_lib", "rules"),
     "store-previews": ("appstores_lib",),
+    "store-signing": ("appstores_lib",),
 }
 
 # Never copied, never counted as drift.

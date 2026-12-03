@@ -8,6 +8,10 @@ All notable changes to the `app-stores` plugin's skills. The format is based on
 
 ### Added
 
+- `store-signing` 0.1.0 (#14, its first store): Meta Quest builds. `quest.py check` reads an APK's manifest, native code and
+  signing block offline and checks them against Meta's dated rules; `plan` and `move` write a dry run; `apply` does exactly
+  that through `ovr-platform-util`. Production is refused under every name, the age group is never guessed, an APK that
+  changed since its plan is refused, and credentials come only from the environment. No real upload has been made with it.
 - `store-screenshots`: cover art for the Meta Horizon Store. With none, the agent asks whether the user will supply it or
   wants it designed, and to what direction; `covers.py` then draws one design (`cover-art.json`) at all six sizes, the
   title inside the safe area, and nothing without that direction.

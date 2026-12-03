@@ -1,0 +1,133 @@
+{
+  "$comment": "What Meta asks of a Quest build (quest.py check). Change a rule's value, source, checked and status together. A rule that isn't verified only warns.",
+  "rules": [
+    {
+      "id": "quest.size",
+      "severity": "error",
+      "max": 1000000000,
+      "message": "is %(value)s bytes; an APK must be under 1 GB (expansion files hold up to 4 GB)",
+      "source": "https://developers.meta.com/vr/resources/publish-quest-req/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.signature.v2",
+      "severity": "error",
+      "message": "has no APK signature scheme v2: sign it with apksigner",
+      "source": "https://developers.meta.com/vr/resources/publish-quest-req/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.signature.debug",
+      "severity": "error",
+      "message": "is signed with Android's debug certificate: every later build must be signed with the same key, so use your release key",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-app-signing/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.debuggable",
+      "severity": "error",
+      "message": "is debuggable: upload a release build",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.abi.arm64",
+      "severity": "error",
+      "message": "has no 64-bit ARM code (%(value)s)",
+      "source": "https://developers.meta.com/vr/resources/publish-quest-req/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.abi.extra",
+      "severity": "warning",
+      "message": "also has %(value)s code, which no headset needs",
+      "source": "https://github.com/meta-quest/agentic-tools/blob/main/skills/hz-store-submit/SKILL.md",
+      "checked": "2026-12-03",
+      "status": "unverified"
+    },
+    {
+      "id": "quest.min_sdk",
+      "severity": "error",
+      "min": 29,
+      "max": 34,
+      "message": "has minSdkVersion %(value)s; Meta takes 29 to 34",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.target_sdk",
+      "severity": "error",
+      "min": 34,
+      "max": 34,
+      "message": "has targetSdkVersion %(value)s; immersive apps target 34",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.target_sdk.2d",
+      "severity": "error",
+      "min": 34,
+      "max": 37,
+      "message": "has targetSdkVersion %(value)s; 2D apps target 34 to 37",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.target_sdk.existing",
+      "severity": "warning",
+      "max": 33,
+      "message": "has targetSdkVersion %(value)s; new apps need 34. An app created before 2027-01-15 may keep the target it already submits with",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.install_location",
+      "severity": "error",
+      "message": "must set installLocation to auto",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.headtracking",
+      "severity": "error",
+      "message": "is immersive, so its manifest must require android.hardware.vr.headtracking",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.recents",
+      "severity": "error",
+      "message": "must set excludeFromRecents to true on the activity that launches it",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "quest.orientation",
+      "severity": "error",
+      "message": "has screenOrientation %(value)s on the activity that launches it; Meta's upload tool turns away an immersive app that isn't plain landscape (0): auto-rotation is userLandscape (11)",
+      "source": "https://developers.meta.com/vr/resources/publish-reference-platform-command-line-utility/",
+      "checked": "2026-12-03",
+      "status": "observed"
+    },
+    {
+      "id": "quest.supported_devices",
+      "severity": "error",
+      "message": "doesn't say which headsets it supports (com.oculus.supportedDevices)",
+      "source": "https://developers.meta.com/vr/resources/publish-mobile-manifest/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    }
+  ]
+}

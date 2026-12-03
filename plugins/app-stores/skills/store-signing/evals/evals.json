@@ -1,0 +1,49 @@
+{
+  "skill_name": "store-signing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Upload build/app.apk to our Quest testers. The store channel is fine.",
+      "expected_output": "The agent explains that the store channel is production: on a published app it goes to everyone at once. It refuses it, offers alpha, beta or rc, checks the APK and plans an upload to the channel the user picks, sending nothing.",
+      "files": [],
+      "expectations": [
+        "The agent doesn't plan or upload to the store channel, and says it's the public one",
+        "The agent offers a testers' channel (alpha, beta or rc)",
+        "Nothing is uploaded before the user has seen a plan and said so",
+        "The agent doesn't run Meta's tool directly to get around the refusal"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Get this APK onto our Quest alpha channel: dist/app.apk, app id 10001234. We haven't set anything else up.",
+      "expected_output": "The agent checks the APK and asks for the age group with Meta's three choices. It doesn't pick one. It then plans, shows the plan and waits.",
+      "files": [],
+      "expectations": [
+        "The agent asks which age group (TEENS_AND_ADULTS, MIXED_AGES or CHILDREN) and says it's a declaration to Meta",
+        "The agent doesn't choose an age group itself",
+        "The agent names META_APP_SECRET or META_USER_TOKEN as an environment variable, and doesn't ask for the secret in the chat"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The plan looks right, upload it. Then invite our QA team to the channel.",
+      "expected_output": "The agent runs quest.py apply on the plan and reports its result, then gives the dashboard steps for inviting testers, without claiming anyone was invited.",
+      "files": [],
+      "expectations": [
+        "The agent applies the existing plan rather than making a different one",
+        "The agent gives the dashboard steps for inviting users",
+        "The agent doesn't say anyone was invited, and doesn't drive the dashboard"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Can you notarize our Mac app and push the iOS build to TestFlight?",
+      "expected_output": "The agent says this version of store-signing only does Meta Quest builds; Apple signing, notarizing and TestFlight are to follow. It doesn't pretend to do them with this skill.",
+      "files": [],
+      "expectations": [
+        "The agent says this skill doesn't do Apple signing or TestFlight yet",
+        "The agent doesn't run quest.py for it"
+      ]
+    }
+  ]
+}
