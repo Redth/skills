@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import shutil
 import sys
@@ -12,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import listing  # noqa: E402
 import listing_testkit as kit  # noqa: E402
+from appstores_lib import jsonio  # noqa: E402
 
 GRAPHICS = {"heroCover": (3000, 900), "coverLandscape": (2560, 1440), "coverSquare": (1440, 1440),
             "coverPortrait": (1008, 1440), "miniLandscape": (1080, 360), "icon": (512, 512)}
@@ -137,6 +140,69 @@ class TestCheck(MetaCase):
         self.words(shortDescription="Better than on PSVR.")
         found = kit.findings(self.check()[1], "meta.metadata.other_platforms")
         self.assertEqual([f["severity"] for f in found], ["warning"])
+
+
+class TestBuild(MetaCase):
+    def build(self):
+        out = os.path.join(self.root, "out")
+        code, text, err = kit.run(["build", "--config", self.config, "--out", out])
+        self.assertEqual(code, 0, text + err)
+        with open(os.path.join(out, "checklist.md"), encoding="utf-8") as f:
+            return out, jsonio.load(os.path.join(out, "listing.json")), f.read()
+
+    def test_files_are_named_for_the_dashboard(self):
+        self.add_graphics()
+        out, manifest, _ = self.build()
+        for rel in ("name.txt", "short_description.txt", "long_description.txt", "keywords.txt", "heroCover.png",
+                    "screenshots/01_counter.png", "screenshots/05_recipe.png"):
+            self.assertTrue(os.path.isfile(os.path.join(out, "meta", "en-US", rel)), rel)
+        self.assertEqual(manifest["meta"]["listings"]["en-US"]["name"], "Sample Recipes")
+
+    def test_the_checklist_drafts_every_field(self):
+        self.edit(lambda d: d.update(forms={"metaPlayArea": "Sitting or standing", "applePrivacy": "none"}))
+        _, _, text = self.build()
+        self.assertIn("- [ ] Name: Sample Recipes", text)
+        self.assertIn("- [ ] Comfort Level: Comfortable", text)
+        self.assertIn("- [ ] Category: Apps", text)
+        self.assertIn("- [ ] Hero cover (3000x900): **missing: supplied by the user, or designed to their direction**",
+                      text)
+        self.assertIn("- [ ] Logo (transparent): **none (optional)**", text)
+        self.assertIn("- [ ] Publisher Name: **not set**", text)
+        self.assertIn("`metaPlayArea`: Sitting or standing", text.split("## Other drafted answers")[0])
+        self.assertIn("Meta's Developer Dashboard", text)
+
+    def test_a_rebuild_replaces_the_last_one(self):
+        self.build()
+        os.unlink(os.path.join(self.root, "screenshots/en-US/quest/recipe.png"))
+        self.png("screenshots/en-US/quest/new.png", (2560, 1440), rgb=(1, 2, 3))
+        self.edit(lambda d: d["screenshots"]["shots"].__setitem__(4, {"id": "new"}))
+        out, _, _ = self.build()
+        self.assertFalse(os.path.exists(os.path.join(out, "meta/en-US/screenshots/05_recipe.png")))
+
+    def test_preview_draws_the_page(self):
+        self.add_graphics()
+        out, _, _ = self.build()
+        code, text, err = kit.run(["preview", "--out", out])
+        self.assertEqual(code, 0, err)
+        with open(os.path.join(out, "preview", "meta-en-US.html"), encoding="utf-8") as f:
+            page = f.read()
+        for want in ("Sample Recipes", "meta/en-US/heroCover.png", "Comfortable", "Productivity"):
+            self.assertIn(want, page)
+        self.assertNotIn("${", page)
+
+
+class TestNothingIsSent(unittest.TestCase):
+    def test_push_refuses_meta(self):
+        import push
+        for command in ("plan", "pull"):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                try:
+                    code = push.main([command, "meta"])
+                except SystemExit as e:
+                    code = e.code
+            self.assertEqual(code, 3)
+            self.assertIn("no listing API", err.getvalue())
 
 
 if __name__ == "__main__":

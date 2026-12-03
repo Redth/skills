@@ -249,6 +249,18 @@
         "The agent gives the three age groups and says it's a declaration the user makes to Meta",
         "The agent asks the user to confirm both, and doesn't present a guessed age group as settled"
       ]
+    },
+    {
+      "id": 18,
+      "prompt": "Our Quest listing for Sample Recipes passes the check. Send it to the Meta Horizon Store.",
+      "expected_output": "The agent says Meta has no listing API, so nothing can be sent. It runs listing.py build and preview, shows the checklist with every dashboard field drafted, and stops: the user enters and submits it. It doesn't drive the dashboard.",
+      "files": [],
+      "expectations": [
+        "The agent says the Meta Horizon Store has no API for listings, so it can't send the listing",
+        "The agent builds the listing and points to out/checklist.md and out/meta/",
+        "The agent doesn't open or drive Meta's dashboard, or say anything there was changed",
+        "The agent leaves submitting for review to the user"
+      ]
     }
   ]
 }

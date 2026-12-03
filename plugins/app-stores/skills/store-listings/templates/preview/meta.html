@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${page_title}</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body class="mh">
+<p class="notice">An approximation of the Meta Horizon Store's page (${locale}), drawn from out/listing.json: not
+Meta's rendering. Meta crops cover art differently in the headset, on the web and in its phone app.</p>
+<div class="page">
+  ${hero}
+  <div class="head">
+    ${icon}
+    <div>
+      <div class="name">${name}</div>
+      <div class="dev">${publisher}</div>
+    </div>
+  </div>
+  ${shots}
+  <div class="short">${short_description}</div>
+  <div class="long">${long_description}</div>
+  <dl>${facts}</dl>
+  <h2>Cover art elsewhere in the store</h2>
+  ${covers}
+</div>
+</body>
+</html>

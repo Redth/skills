@@ -396,6 +396,8 @@ out/
   google/metadata/android/<play locale>/images/{phoneScreenshots,sevenInchScreenshots,tenInchScreenshots,
                                                  tvScreenshots,wearScreenshots}/<NN>_<shot>.png
   google/metadata/android/<play locale>/images/{icon,featureGraphic,tvBanner}.png
+  meta/<locale>/{name,short_description,long_description,keywords}.txt      (to enter by hand: no API)
+  meta/<locale>/<graphic>.png  meta/<locale>/screenshots/<NN>_<shot>.png  meta/trailer.mp4
   checklist.md                   every form with no API, with the drafted answers
   preview/
 ```
@@ -428,6 +430,12 @@ out/
   }
 }
 ```
+
+`meta` (with the Meta Horizon Store enabled; only the preview and the checklist read it): `appId`, `primaryLocale`,
+`category`, `genres`, `comfort`, `ageGroup`, `details` (`publisher`: the copyright's holder or null, `website`,
+`privacyPolicy`, `support`, `contactEmail`), `listings` per locale (`name`, `shortDescription`, `longDescription`,
+`keywords`), `images` per locale and slot, `trailer`. `checklist.md` lists every field of Meta's dashboard with its value
+or file. `push.py plan meta` and `pull meta` are exit 3: no listing API.
 
 Locale keys in `listing.json` are each store's own codes (Apple's `en-US`, `de-DE`…; Play's `en-US`, `de-DE`…),
 and each store has only its own locales (`stores.<store>.locales`), its primary as `apple.primaryLocale` /

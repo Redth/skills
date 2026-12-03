@@ -116,10 +116,11 @@ The scripts are in this skill's `scripts/` folder; run them with `python3`, from
    each action's result. If it refuses because the store or `out/listing.json` changed, plan again and show the
    new plan; never work around the refusal. Never add `--cancel-review` unless the user chose it after being told
    it cancels what's in review. Detail: [references/sending.md](references/sending.md).
-7. **Checklists:** print `out/checklist.md` for every form with no API (App Privacy, Play's content rating,
-   target audience, ads, category and tags…) with the drafted answers from the config's `forms`. Steam and
-   itch.io have no listing API: give their checklist ([references/sending.md](references/sending.md#stores-with-no-api))
-   and stop. Forms: [references/forms.md](references/forms.md).
+7. **Checklists:** print `out/checklist.md` for every form with no API (App Privacy, Play's content rating, target
+   audience, ads, category and tags…) with the drafted answers from the config's `forms`. The Meta Horizon Store,
+   Steam and itch.io have no listing API: give their checklist
+   ([references/sending.md](references/sending.md#stores-with-no-api)) and stop. Forms:
+   [references/forms.md](references/forms.md).
 8. **Report:** what was checked, built, planned or applied (per store); every unverified or stale rule that
    applied; pictures that fell back to another locale; what's left for the user to do by hand. Don't commit;
    say what's ready to commit (the config, the pictures used), never `out/`.

@@ -12,7 +12,8 @@ All notable changes to the `app-stores` plugin's skills. The format is based on
   pages, read 2026-12-03): the words' limits, five different 2560×1440 screenshots, cover art and icon sizes, the
   trailer, the comfort rating, age group, category and genres, the privacy policy. `stores.meta` and each locale's
   `meta` words; graphics per locale. Missing cover art is asked about (supplied, or designed to the user's direction).
-  Meta has no listing API, so nothing is sent; `build` and `preview` to follow.
+  `build` writes the words and pictures named for the dashboard's fields, a checklist with
+  every field drafted, and `preview` draws the page. Meta has no listing API, so nothing is sent: `push.py` says so.
 - `store-previews` 0.1.0 (#33): App Store previews (and portrait Play promo videos) composed from an app's real
   recordings. A storyboard agreed with the user first (three to five beats, one headline each, the poster frame,
   an end card with the account and subscription disclosure); an edit file (schema `schema/preview-edit.schema.json`)
