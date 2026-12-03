@@ -122,7 +122,7 @@ Each target is one output screen: one set of files per locale.
 | Field | Meaning |
 |---|---|
 | id (the key) | **the `screens` name in `store-listing.json`** (`iphone`, `android-phone`): the folder the files land in |
-| `store` | whose rules apply: `apple` or `google` |
+| `store` | whose rules apply: `apple`, `google` or `meta` (Quest: the capture alone, unless an override says otherwise) |
 | `width`, `height` | its exact pixels: one of the sizes the store takes for that device ([store-rules.md](store-rules.md)) |
 | `capture` | the capture device id whose captures feed it |
 | `device` (optional) | the device class its drawn frames take when the capture's shape doesn't say: `foldable-inner` for a foldable's inner display, `foldable-outer`, `phone-classic`... ([frames.md](frames.md)) |

@@ -721,16 +721,46 @@ class Cli(CheckCase):
         self.assertEqual(self.main("--bogus")[0], 3)
 
 
+class Meta(CheckCase):
+    """The Meta Horizon Store: five different captures at 2560x1440, with nothing added."""
+
+    def quest(self, n=5, **entry):
+        shots = [{"id": "s%d" % i, "capture": "s%d" % i, "layout": "gameplay", "caption": None} for i in range(n)]
+        config = tk.base_config(targets={"quest": {"store": "meta", "width": 2560, "height": 1440,
+                                                   "capture": "quest"}}, shots=shots, locales=["en-US"])
+        self.set = tk.SetBuilder(self.tmp, config)
+        for i, f in enumerate(self.set.files):
+            f.update(dict({"caption": None, "frame": None}, **entry))
+        return self.run_check()
+
+    def test_too_few_and_repeated(self):
+        report = self.quest(4)   # every picture the kit draws here is the same one
+        self.assertIn("meta.screenshots.minimum", self.ids(report, "error"))
+        self.assertIn("is the same picture as", self.finding(report, "meta.screenshots.duplicates").message)
+
+    def test_nothing_may_be_added(self):
+        report = self.quest(frame={"name": "phone", "box": [40, 40, 370, 370]}, layout="band",
+                            caption={"text": "Cook hands-free", "lines": 1, "fontPx": 120, "floorPx": 90, "fits": True,
+                                     "box": [100, 100, 900, 200], "textShare": 0.05, "missingGlyphs": []})
+        errors = self.ids(report, "error")
+        for entry in ("frames", "captions", "backgrounds"):
+            self.assertIn("meta.design." + entry, errors)
+
+    def test_the_size_is_exact(self):
+        report = self.quest()
+        self.assertNotIn("meta.screenshots.size", self.ids(report))
+
+
 class RulesData(unittest.TestCase):
     RULES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rules")
 
     def test_the_rules_files_meet_their_schema(self):
         s = jsonio.load(os.path.join(self.RULES, "rules.schema.json"))
-        for store in ("apple", "google"):
+        for store in ("apple", "google", "meta"):
             self.assertEqual(schema.validate(jsonio.load(os.path.join(self.RULES, store + ".json")), s), [], store)
 
     def test_every_design_entry_says_where_it_comes_from(self):
-        for store in ("apple", "google"):
+        for store in ("apple", "google", "meta"):
             design = jsonio.load(os.path.join(self.RULES, store + ".json"))["design"]
             for name, entry in design.items():
                 if name.startswith("$"):

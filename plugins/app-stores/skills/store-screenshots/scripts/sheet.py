@@ -773,7 +773,7 @@ IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 CURRENT_NAME = "current.json"
 CURRENT_WIDTH = 1240
 CURRENT_SHOT_W = 250
-STORE_ORDER = ("apple", "google")
+STORE_ORDER = ("apple", "google", "meta")
 
 
 def _natural(name):

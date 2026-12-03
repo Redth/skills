@@ -497,6 +497,18 @@
         "The iPhone pairs are presented before the Play ones",
         "The agent asks the user what they think rather than approving or locking anything"
       ]
+    },
+    {
+      "id": 29,
+      "prompt": "Add the Meta Horizon Store to Sample Recipes' screenshots, with the same captions and phone frames as our App Store set.",
+      "expected_output": "The agent adds a 2560x1440 target with store meta, and explains that Meta allows no captions, frames or backgrounds, so those screenshots are the captures alone: at least five different ones. The App Store set keeps its captions and frames.",
+      "files": [],
+      "expectations": [
+        "The agent adds a target with store meta, 2560x1440, fed by Quest captures",
+        "The agent says Meta's screenshots may have no titles, marketing text, frames or added backgrounds, and cites the rule or Meta's page",
+        "The agent doesn't add captions or a frame to the Meta target, and leaves the App Store set as it is",
+        "The agent says at least five different screenshots are needed"
+      ]
     }
   ]
 }

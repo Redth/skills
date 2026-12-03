@@ -60,6 +60,8 @@ EXIT_OK = 0
 EXIT_ERRORS = 1
 EXIT_USAGE = 3
 
+# A store's overrides unless the config says otherwise: Meta takes the app itself, with nothing added.
+STORE_DEFAULTS = {"meta": {"layout": "gameplay", "frame": "none", "caption": False}}
 LAYOUTS = ("fullbleed", "band", "framed", "framed-bleed", "tilt", "pair", "callout", "hero", "gameplay", "fold")
 DEFAULT_LAYOUT = "framed-bleed"
 DEFAULT_FRAME = "phone"
@@ -271,7 +273,10 @@ class Resolver:
         self.primary = cfg["primaryLocale"]
         self.theme = cfg.get("theme") or {}
         self.strings = cfg.get("strings") or {}
-        self.stores = cfg.get("stores") or {}
+        self.stores = dict(cfg.get("stores") or {})
+        for name, defaults in STORE_DEFAULTS.items():
+            given = dict((k, v) for k, v in (self.stores.get(name) or {}).items() if v is not None)
+            self.stores[name] = dict(defaults, **given)
         self._digests = {}
         self._frames = {}
 

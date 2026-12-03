@@ -8,6 +8,9 @@ All notable changes to the `app-stores` plugin's skills. The format is based on
 
 ### Added
 
+- `store-screenshots`: Meta Horizon Store (Quest) targets at 2560×1440. They render the capture alone, since Meta allows
+  no words, frames or backgrounds, and the check enforces that, at least five screenshots and no duplicates
+  (`rules/meta.json`'s `design` table).
 - `store-listings`: the Meta Horizon Store (Quest) in the config and `listing.py check`. `rules/meta.json` (Meta's
   pages, read 2026-12-03): the words' limits, five different 2560×1440 screenshots, cover art and icon sizes, the
   trailer, the comfort rating, age group, category and genres, the privacy policy. `stores.meta` and each locale's
