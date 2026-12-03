@@ -466,6 +466,18 @@
         "The agent says the scroll back to the top must be a quick swipe on iOS (the driver does this), not a press-and-drag that can land on a field",
         "The agent does not leave the Duo's form empty, ship the keyboard, or drop the typing for that device without the user deciding"
       ]
+    },
+    {
+      "id": 29,
+      "prompt": "Capture Sample Recipes' Meta Horizon Store screenshots from my Quest. It's plugged in: serial 1WMHEXAMPLE01.",
+      "expected_output": "The agent writes a plan with the quest driver at 2560x1440 and that serial, says an immersive app needs launch arguments or a deep link to reach and frame each moment, and shows a dry run. It says the driver hasn't been run on a headset yet, so it takes one picture first and looks at it. It asks before installing Meta VR CLI.",
+      "files": [],
+      "expectations": [
+        "The plan uses the quest driver, kind xr, 2560x1440 and the serial the user gave",
+        "The agent plans at least five different screens reached by launch arguments or deep links, not taps",
+        "The agent takes or proposes one picture first, and looks at it before the rest",
+        "The agent doesn't install Meta VR CLI without asking, and never resizes a capture to fit"
+      ]
     }
   ]
 }

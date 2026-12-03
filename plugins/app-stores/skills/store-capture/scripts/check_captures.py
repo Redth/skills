@@ -131,8 +131,16 @@ def check_store_sizes(device, rulesets):
                                    % (", ".join(slots), "/".join(sorted(k for k in kinds if k)), device["kind"])))
             else:
                 out.append(finding("info", where, "fills %s" % slots[0]))
+    meta = rulesets.get("meta")
+    if meta is not None and device["platform"] in GOOGLE_PLATFORMS and device.get("kind") == "xr":
+        sizes = meta.slots["screenshots"]["sizes"]
+        if list(size) in sizes:
+            out.append(finding("info", where, "fills the Meta Horizon Store's screenshots"))
+        else:
+            out.append(finding("error", where, "the Meta Horizon Store's screenshots are %s" % " or ".join(
+                "%dx%d" % tuple(s) for s in sizes), "meta.screenshots.size"))
     google = rulesets.get("google")
-    if google is not None and device["platform"] in GOOGLE_PLATFORMS:
+    if google is not None and device["platform"] in GOOGLE_PLATFORMS and device.get("kind") != "xr":
         names = GOOGLE_KINDS.get(device.get("kind") or "", None)
         candidates = [n for n, s in google.slots.items() if s.get("group") == "screenshots"
                       and (names is None or n in names)]
@@ -225,7 +233,7 @@ def check(plan_path, stores=None):
 def parser():
     p = argparse.ArgumentParser(prog="check_captures.py", description="Check captures against the plan and the stores.")
     p.add_argument("--plan", default="capture-plan.json", help="the capture plan (default capture-plan.json)")
-    p.add_argument("--rules", help="also check sizes against these stores' rules (comma-separated: apple,google)")
+    p.add_argument("--rules", help="also check sizes against these stores' rules (comma-separated: apple,google,meta)")
     p.add_argument("--json", action="store_true", help="print the findings as JSON")
     return p
 

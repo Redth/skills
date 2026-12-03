@@ -4,7 +4,7 @@ description: >
   Use this skill to take our app's App Store or Google Play screenshots on every iPhone, iPad, Android, TV or Mac
   size the stores need (foldables folded and open too), in every language, with a clean status bar and demo data,
   staged with the user (which screens, who's signed in, what each shows), reused later and repaired after an app
-  update; capture from a simulator, emulator, device, browser, Mac window or game engine; drive the app with its
+  update; capture from a simulator, emulator, device, Quest headset, browser, Mac window or game engine; drive the app with its
   in-app agent (DevFlow for .NET MAUI, Ailoha), Appium, XCUITest, UI Automator, Maestro, simctl or adb; add a
   screenshot mode (a launch argument or deep link); import fastlane, xcresult, Maestro, Flutter, Detox or
   Playwright screenshots; check captures' sizes; or record and encode an App Store preview video. Any stack. Do
@@ -101,6 +101,7 @@ The scripts are in this skill's `scripts/` folder; run them with `python3`, from
    | Has an Appium suite, or many platforms (iOS, Android, Mac, Windows) to reach the same way | WebDriver to a local Appium server | `appium` | [appium.md](references/appium.md) |
    | Has XCUITest screenshot tests or Maestro flows (or Android UI tests) | run them as a `flow` (Android tests: run them, then import) | `xcuitest`, `maestro`, `import` | [ui-automation.md](references/ui-automation.md) |
    | Reaches every screen by launch arguments or deep links already | the command-line tools alone | `simctl`, `adb` | [simctl.md](references/simctl.md), [adb.md](references/adb.md) |
+   | Runs on a Meta Quest headset | the headset itself, by launch arguments or deep links | `quest` | [quest.md](references/quest.md) |
    | A web app or PWA | headless Chrome at the device's viewport × scale | `chrome` | [web.md](references/web.md) |
    | A Mac (or Windows) desktop app | Accessibility and window capture, or the app's own render | `macos`, `appium` | [desktop.md](references/desktop.md) |
    | A game (Unity, Godot, Unreal) | the engine renders each picture at the exact size; import its folder | `import` | [engines.md](references/engines.md) |
@@ -345,6 +346,7 @@ and `video.py check`, a problem found); 2 (`capture.py` refused: another capture
 | [appium.md](references/appium.md) | Appium 2/3: drivers, capabilities, the WebDriver calls the driver makes |
 | [ui-automation.md](references/ui-automation.md) | XCUITest, UI Automator, Maestro, macOS Accessibility |
 | [simctl.md](references/simctl.md) | iOS, iPadOS, tvOS, watchOS, visionOS simulators: lifecycle, launch, status bar, capture |
+| [quest.md](references/quest.md) | Meta Quest headsets: 2560×1440 captures, staging an immersive app |
 | [adb.md](references/adb.md) | Android emulators and devices: launch, `wm size`, demo mode, capture |
 | [web.md](references/web.md) | web apps and PWAs in headless Chrome |
 | [desktop.md](references/desktop.md) | Mac App Store windows, Windows apps, Steam and itch.io |

@@ -940,6 +940,50 @@ class AdbTests(AdbCase):
 IMAGE = "system-images;android-36;google_apis;arm64-v8a"
 
 
+class QuestTests(AdbCase):
+    """A headset: launched over adb, captured with Meta's tool, and nothing on it changed."""
+
+    def device(self, **kw):
+        d = AdbCase.device(self, id="quest", driver="quest", kind="xr", width=2560, height=1440,
+                           target={"serial": "1WMHEXAMPLE01"})
+        d.update(kw)
+        return d
+
+    def run_one(self, **kw):
+        self.run_.on(r"^adb devices$", out="List of devices attached\n1WMHEXAMPLE01\tdevice\n")
+        path = os.path.join(self.tmp, "shot.png")
+        open(path, "wb").close()        # what metavr would write
+        drv = drivers.get("quest")(self.options)
+        device = self.device(**kw)
+        drv.prepare(device, {})
+        drv.screenshot(device, path)
+        drv.reset(device)
+        return drv
+
+    def test_it_captures_at_the_devices_size_and_changes_nothing(self):
+        self.run_one()
+        self.assertTrue(self.run_.matching(r"^metavr -d 1WMHEXAMPLE01 capture screenshot --width 2560 --height 1440 -o "))
+        for line in self.run_.lines:
+            self.assertNotRegex(line, r"wm size|wm density|settings put|uimode|set-app-locales|demo|avdmanager|emu kill")
+
+    def test_the_headset_must_be_named_and_there(self):
+        drv = drivers.get("quest")(self.options)
+        with self.assertRaises(base.DriverError):
+            drv.prepare(self.device(target={}), {})
+        self.run_.on(r"^adb devices$", out="List of devices attached\nemulator-5554\tdevice\n")
+        with self.assertRaisesRegex(base.DriverError, "Allow USB debugging"):
+            drv.prepare(self.device(), {})
+
+    def test_steps_that_need_views_are_unsupported(self):
+        caps = drivers.get("quest")().capabilities()
+        self.assertNotIn("tap", caps["steps"])
+        self.assertIn("launch", caps["steps"])
+
+    def test_several_languages_are_warned_about(self):
+        drv = self.run_one(locales=["en-US", "de-DE"])
+        self.assertIn("launch arguments", " ".join(drv.warnings))
+
+
 class AdbSdkTests(AdbCase):
     """The SDK the system image is looked for in, and the emulator's ANDROID_SDK_ROOT (from a real trial: a shell's
     ANDROID_HOME named a command-line-tools-only SDK, the image was in another, and avdmanager said only "Package

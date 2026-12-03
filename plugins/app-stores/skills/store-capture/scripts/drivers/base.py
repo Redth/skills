@@ -90,6 +90,7 @@ HINTS = {
     "screencapture": "screencapture is part of macOS: this driver runs only on a Mac",
     "open": "open is part of macOS: this driver runs only on a Mac",
     "maestro": "install the Maestro CLI (https://maestro.mobile.dev)",
+    "metavr": "install Meta VR CLI (https://developers.meta.com/vr/essentials/metavr-install/), or set target.capture to adb",
     "appium": "install Appium 2 or later (npm i -g appium) and its drivers",
     "xcodebuild": "install Xcode",
 }
