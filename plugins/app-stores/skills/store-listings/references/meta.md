@@ -53,7 +53,8 @@ A graphic is one path, or a path per locale (`{ "en-US": "…", "de-DE": "…" }
 1. they supply it: give them the table above and [Meta's bleed
    templates](https://developers.meta.com/vr/resources/asset-guidelines/#safe-areas);
 2. it's designed for them: ask for the direction first (the main character, scene or emblem; the mood; colours and
-   type; examples they like; art they own that can be used), then show it before any of it goes in the config.
+   type; examples they like; art they own that can be used), then show it before any of it goes in the config (the `store-screenshots` skill's
+   `covers.py` draws one design at every size).
 
 ## Answers only the user has
 

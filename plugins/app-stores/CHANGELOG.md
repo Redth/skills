@@ -8,6 +8,9 @@ All notable changes to the `app-stores` plugin's skills. The format is based on
 
 ### Added
 
+- `store-screenshots`: cover art for the Meta Horizon Store. With none, the agent asks whether the user will supply it or
+  wants it designed, and to what direction; `covers.py` then draws one design (`cover-art.json`) at all six sizes, the
+  title inside the safe area, and nothing without that direction.
 - `store-screenshots`: Meta Horizon Store (Quest) targets at 2560×1440. They render the capture alone, since Meta allows
   no words, frames or backgrounds, and the check enforces that, at least five screenshots and no duplicates
   (`rules/meta.json`'s `design` table).
