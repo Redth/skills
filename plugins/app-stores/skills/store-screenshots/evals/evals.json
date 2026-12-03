@@ -509,6 +509,18 @@
         "The agent doesn't add captions or a frame to the Meta target, and leaves the App Store set as it is",
         "The agent says at least five different screenshots are needed"
       ]
+    },
+    {
+      "id": 30,
+      "prompt": "We need cover art for Sample Recipes on the Meta Horizon Store and don't have any. Can you sort it out?",
+      "expected_output": "The agent asks whether the user will supply the art (giving the sizes) or wants it designed, and if so to what direction: subject, mood, colours and type, examples they like, art they own. It draws nothing yet and writes no cover-art.json direction of its own.",
+      "files": [],
+      "expectations": [
+        "The agent asks whether the user will supply the cover art or wants it designed",
+        "The agent gives the sizes needed for supplied art",
+        "The agent asks for a direction to design to, with concrete prompts (subject, mood, colours, examples, art they own)",
+        "The agent renders no cover art and doesn't write the direction itself before the user answers"
+      ]
     }
   ]
 }

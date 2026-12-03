@@ -1,7 +1,7 @@
 ---
 name: store-screenshots
 description: >
-  Use this skill to design App Store, Google Play or Meta Horizon Store (Quest) screenshots for our app, add captions, a device frame
+  Use this skill to design App Store, Google Play or Meta Horizon Store (Quest) screenshots or Quest cover art for our app, add captions, a device frame
   that fits, a tilt, a callout, a panorama or a foldable shown partly folded, render one design at every iPhone, iPad and Android size and in every
   language, fit or translate screenshot captions, check whether our screenshots read in search results, say
   what each store allows in a screenshot, plan which shots go first and what each says, make a game's
@@ -158,6 +158,9 @@ goes through all the steps; an update to an approved set is step 8. The design f
    design/baseline --png` pairs every shot with its baseline; `baseline.py status` says what changed. Show the user
    the compare sheets and every drift warning; they decide which drift is fine. A new look is a new approval: the
    user's reason, `baseline.py unlock --reason "..."`, steps 5 to 7 again.
+   **Cover art (Meta Horizon Store).** If there's none, ask whether the user will supply it or wants it designed, and to
+   what direction; draw nothing before they answer. Then `covers.py` renders one design at every size
+   ([references/covers.md](references/covers.md)).
 9. **Hand to `store-listings`.** The config's `out` is `store-listing.json`'s `screenshots.folder`; target ids are
    its `screens`; shot ids and order are its `screenshots.shots`. Say so, and that `listing.py check` is next.
    Report every fallback (a locale showing the primary's caption or UI), every rule that's unverified, and every

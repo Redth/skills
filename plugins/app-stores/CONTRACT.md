@@ -677,6 +677,15 @@ Beside `store-listing.json` usually; paths relative to it. Plain JSON, schema in
   share one canvas N slots wide; each slot is rendered with the canvas shifted; nothing load-bearing within `seam`
   units of a seam.
 
+### 8.2a Cover art: `cover-art.json`
+
+`covers.py` draws the Meta Horizon Store's cover art from `cover-art.json` (schema `schema/cover-art.schema.json`):
+`direction` (what the user asked for, in their words: required, or nothing is drawn), `art`, `focus`, `title` per locale,
+`logo`, `font`, `ink`, `shade`, `place`, overrides per `covers.<cover>`, `out` (default `graphics/meta`). Output:
+`<out>/<locale>/<heroCover|coverLandscape|coverSquare|coverPortrait|miniLandscape|icon>.png`, at `rules/meta.json`'s
+sizes, the keys of `stores.meta.graphics`. `--out` draws a direction elsewhere; `--guides` outlines the safe area in
+`<out>-guides`. Exit 0 done, 1 a cover isn't right, 3 usage.
+
 ### 8.3 Units and layouts
 
 `--u` is 1% of the slot's width. Aspect classes: `tall` (< 0.6 w/h), `mid` (0.6–0.85), `square` (0.85–1.2), `wide`

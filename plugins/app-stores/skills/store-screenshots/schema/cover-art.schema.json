@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "cover-art.json: one cover design, rendered by covers.py at every Meta Horizon Store size. Paths are relative to its own folder.",
+  "type": "object",
+  "required": ["version", "direction", "art", "title"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "version": { "const": 1 },
+    "direction": { "$comment": "What the user asked the art to be, in their words. Never written for them: ask.", "type": "string", "minLength": 1, "pattern": "\\S" },
+    "art": { "$comment": "The picture behind the title (PNG, JPEG or SVG): one the user supplied or approved, and may use.", "type": "string", "minLength": 1 },
+    "focus": { "$ref": "#/$defs/focus" },
+    "title": {
+      "$comment": "The app's exact store title, per locale.",
+      "type": "object",
+      "patternProperties": { "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "logo": { "$comment": "A picture of the title on a transparent background, drawn in place of the typeset one.", "type": ["string", "null"] },
+    "font": {
+      "type": "object", "required": ["family"], "additionalProperties": false,
+      "properties": {
+        "family": { "type": "string", "pattern": "^[A-Za-z0-9 _-]+$" },
+        "src": { "$comment": "A font file; absent: one installed here.", "type": ["string", "null"] },
+        "weight": { "type": "integer", "minimum": 100, "maximum": 900 }
+      }
+    },
+    "ink": { "$ref": "#/$defs/color" },
+    "shade": { "$comment": "The colour behind the title, over the art, and how strong it is (0: none).", "type": "object", "additionalProperties": false,
+      "properties": { "color": { "$ref": "#/$defs/color" }, "strength": { "type": "number", "minimum": 0, "maximum": 1 } } },
+    "place": { "$comment": "Where the title sits inside the safe area.", "enum": ["top", "center", "bottom"] },
+    "covers": {
+      "$comment": "Overrides for one cover (heroCover, coverLandscape, coverSquare, coverPortrait, miniLandscape, icon).",
+      "type": "object",
+      "patternProperties": {
+        "^(heroCover|coverLandscape|coverSquare|coverPortrait|miniLandscape|icon)$": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "art": { "type": "string" }, "focus": { "$ref": "#/$defs/focus" }, "place": { "enum": ["top", "center", "bottom"] } }
+        }
+      },
+      "additionalProperties": false
+    },
+    "out": { "$comment": "Default: graphics/meta.", "type": "string", "minLength": 1 }
+  },
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "focus": { "$comment": "The art's point that stays in view when it's cropped, as fractions from its top left.", "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
+  }
+}
