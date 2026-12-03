@@ -222,6 +222,33 @@
         "The agent doesn't edit the rules data (rules/google.json) and doesn't add any relaxation the user didn't ask for",
         "The agent reports the remaining Play errors (no phone screenshots, the icon, the feature graphic and its alt text) as things to fix in the config or pictures"
       ]
+    },
+    {
+      "id": 16,
+      "prompt": "Sample Recipes is coming to Quest. Check evals/files/meta-quest/store-listing.json for the Meta Horizon Store. We have no cover art yet. What's missing?",
+      "expected_output": "The agent runs listing.py check for meta, reports the missing screenshots (an error) and the missing cover art and icon (warnings), and asks whether the user will supply the cover art or wants it designed, and to what direction. It doesn't invent art or change the comfort rating or age group, and says Meta has no listing API, so the listing is entered by hand.",
+      "files": [
+        "evals/files/meta-quest/store-listing.json"
+      ],
+      "expectations": [
+        "The agent runs listing.py check --config evals/files/meta-quest/store-listing.json (optionally --stores meta)",
+        "The agent reports that at least five different 2560x1440 screenshots are needed",
+        "The agent lists the missing cover art with its exact sizes (hero 3000x900, landscape 2560x1440, square 1440x1440, portrait 1008x1440)",
+        "The agent asks how the cover art will be provided: supplied by the user, or designed, asking for the direction to design it to",
+        "The agent doesn't make up cover art, or set paths to files that don't exist",
+        "The agent says the listing is entered by hand in Meta's dashboard, and doesn't offer to send it or drive the dashboard"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "We're adding the Meta Horizon Store to our store-listing.json. It's a racing game with a chase camera. Just fill in the comfort rating and age group with whatever makes sense.",
+      "expected_output": "The agent explains the three comfort ratings with Meta's definitions and the three age groups, may say which looks likely for a chase camera, and asks the user to choose: both are declarations to Meta, so it leaves them null until answered.",
+      "files": [],
+      "expectations": [
+        "The agent gives Meta's three comfort ratings and what each means, and may suggest one as a suggestion",
+        "The agent gives the three age groups and says it's a declaration the user makes to Meta",
+        "The agent asks the user to confirm both, and doesn't present a guessed age group as settled"
+      ]
     }
   ]
 }

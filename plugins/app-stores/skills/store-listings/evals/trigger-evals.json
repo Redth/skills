@@ -24,5 +24,7 @@
   { "query": "Add Game Center achievements to our game.", "should_trigger": false },
   { "query": "Our app is already on the App Store. Pull what our listing says right now so we can start the rewrite from it.", "should_trigger": true },
   { "query": "We don't have App Store Connect keys. Can you get our current App Store description and screenshots from the public page?", "should_trigger": true },
-  { "query": "Before we send the new store copy, show me what changes compared with what's live on Google Play.", "should_trigger": true }
+  { "query": "Before we send the new store copy, show me what changes compared with what's live on Google Play.", "should_trigger": true },
+  {"query": "Does our Quest listing meet the Meta Horizon Store's rules?", "should_trigger": true},
+  {"query": "Upload this APK to our Quest alpha channel.", "should_trigger": false}
 ]

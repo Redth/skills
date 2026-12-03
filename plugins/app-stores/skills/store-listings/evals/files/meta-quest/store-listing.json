@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schema/store-listing.schema.json",
+  "$comment": "The invented app Sample Recipes by Example Studio on the Meta Horizon Store (Quest), with no cover art yet. Every value is made up.",
+  "version": 1,
+  "app": {
+    "name": "Sample Recipes",
+    "ids": { "meta": { "appId": null } },
+    "contact": { "email": "support@example.com", "phone": null, "website": "https://example.com" },
+    "urls": { "marketing": "https://example.com", "support": "https://example.com/support", "privacy": "https://example.com/privacy" }
+  },
+  "primaryLocale": "en-US",
+  "locales": {
+    "en-US": {
+      "description": "Cook with your hands free. Sample Recipes puts each step, its timer and its ingredients where you can see them while you work, and moves on when you say so.\n\n- Pin a recipe above the counter and it stays there.\n- Start a timer by looking at it: each pan keeps its own.\n- Plan the week at your kitchen table, with every meal laid out in front of you.\n- One grocery list for all of it, sorted by aisle, on your phone when you shop.\n\nIt works sitting or standing, and nothing in it moves you around the room.",
+      "meta": {
+        "shortDescription": "Follow a recipe with both hands free, and plan the week's meals around your own table.",
+        "keywords": ["recipes", "cooking", "meal planner", "kitchen timer"]
+      }
+    }
+  },
+  "screenshots": {
+    "folder": "screenshots",
+    "shots": [ { "id": "counter" }, { "id": "timers" }, { "id": "week" }, { "id": "grocery-list" }, { "id": "recipe" } ]
+  },
+  "screens": { "quest": { "kind": "xr" } },
+  "stores": {
+    "meta": {
+      "enabled": true,
+      "category": "APPS",
+      "genres": ["PRODUCTIVITY"],
+      "comfort": "COMFORTABLE",
+      "ageGroup": "TEENS_AND_ADULTS",
+      "screen": "quest",
+      "graphics": {}
+    }
+  }
+}

@@ -38,7 +38,7 @@
     "url": { "anyOf": [ { "type": "null" }, { "type": "string", "format": "uri", "pattern": "^https?://" } ] },
     "path": { "$comment": "A file path relative to the config's folder.", "anyOf": [ { "type": "null" }, { "type": "string", "minLength": 1, "pattern": "^[^/\\\\]" } ] },
     "envName": { "$comment": "The NAME of an environment variable, never its value.", "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" },
-    "store": { "enum": ["apple", "google", "amazon", "steam", "itch"] },
+    "store": { "enum": ["apple", "google", "meta", "amazon", "steam", "itch"] },
     "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
 
     "app": {
@@ -68,6 +68,13 @@
               "additionalProperties": false,
               "properties": {
                 "package": { "$comment": "The Play package name.", "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$" }
+              }
+            },
+            "meta": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "appId": { "$comment": "The App ID on the dashboard's API page (not a secret; the app secret never goes here). null until the user gives it.", "anyOf": [ { "type": "null" }, { "type": "string", "pattern": "^[0-9]+$" } ] }
               }
             }
           }
@@ -140,6 +147,18 @@
             "fullDescription": { "$comment": "null: the locale's shared description.", "$ref": "#/$defs/text" },
             "video": { "$comment": "One YouTube video URL; \"\" to remove it.", "anyOf": [ { "type": "null" }, { "const": "" }, { "type": "string", "format": "uri", "pattern": "^https?://" } ] },
             "releaseNotes": { "$comment": "Go with a release, not the listing.", "$ref": "#/$defs/text" }
+          }
+        },
+        "meta": {
+          "$comment": "The Meta Horizon Store's words (entered by hand in its dashboard).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "$comment": { "type": "string" },
+            "name": { "$comment": "null: app.name.", "$ref": "#/$defs/text" },
+            "shortDescription": { "$ref": "#/$defs/text" },
+            "longDescription": { "$comment": "null: the locale's shared description.", "$ref": "#/$defs/text" },
+            "keywords": { "$comment": "Search keywords: three to five.", "anyOf": [ { "type": "null" }, { "type": "array", "items": { "type": "string" } } ] }
           }
         },
         "altText": {
@@ -221,6 +240,7 @@
         "$comment": { "type": "string" },
         "apple": { "$ref": "#/$defs/apple" },
         "google": { "$ref": "#/$defs/google" },
+        "meta": { "$ref": "#/$defs/meta" },
         "amazon": { "$ref": "#/$defs/laterStore" },
         "steam": { "$ref": "#/$defs/laterStore" },
         "itch": { "$ref": "#/$defs/laterStore" }
@@ -419,6 +439,53 @@
       }
     },
 
+    "metaGraphic": {
+      "$comment": "One file for every locale, or a file per locale (cover art carries the title).",
+      "anyOf": [
+        { "$ref": "#/$defs/path" },
+        {
+          "type": "object",
+          "patternProperties": { "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$": { "$ref": "#/$defs/path" } },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "meta": {
+      "$comment": "The Meta Horizon Store (Quest). It has no listing API: checked and built here, entered by hand in the Developer Dashboard.",
+      "type": "object",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "$comment": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "primaryLocale": { "$comment": "null: the config's primaryLocale.", "anyOf": [ { "type": "null" }, { "$ref": "#/$defs/locale" } ] },
+        "locales": { "$ref": "#/$defs/storeLocales" },
+        "category": { "$comment": "GAMES or APPS (rules/meta.json).", "anyOf": [ { "type": "null" }, { "$ref": "#/$defs/categoryId" } ] },
+        "genres": { "$comment": "One to three of the category's genres, the main one first (rules/meta.json).", "anyOf": [ { "type": "null" }, { "type": "array", "items": { "$ref": "#/$defs/categoryId" } } ] },
+        "comfort": { "$comment": "COMFORTABLE, MODERATE or INTENSE: the user's answer, never guessed.", "type": ["string", "null"] },
+        "ageGroup": { "$comment": "TEENS_AND_ADULTS, MIXED_AGES or CHILDREN: the user's answer, never guessed.", "type": ["string", "null"] },
+        "screen": { "$comment": "The one of 'screens' whose shots the store shows.", "anyOf": [ { "type": "null" }, { "$ref": "#/$defs/name" } ] },
+        "graphics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "$comment": { "type": "string" },
+            "heroCover": { "$ref": "#/$defs/metaGraphic" },
+            "coverLandscape": { "$ref": "#/$defs/metaGraphic" },
+            "coverSquare": { "$ref": "#/$defs/metaGraphic" },
+            "coverPortrait": { "$ref": "#/$defs/metaGraphic" },
+            "miniLandscape": { "$ref": "#/$defs/metaGraphic" },
+            "icon": { "$ref": "#/$defs/metaGraphic" },
+            "logo": { "$ref": "#/$defs/metaGraphic" },
+            "spatialIconForeground": { "$ref": "#/$defs/metaGraphic" },
+            "spatialIconBackground": { "$ref": "#/$defs/metaGraphic" },
+            "trailerCover": { "$ref": "#/$defs/metaGraphic" }
+          }
+        },
+        "trailer": { "$ref": "#/$defs/path" }
+      }
+    },
+
     "rules": {
       "type": "object",
       "additionalProperties": false,
@@ -433,7 +500,7 @@
             "required": ["id", "reason"],
             "additionalProperties": false,
             "properties": {
-              "id": { "type": "string", "pattern": "^(apple|google|amazon|steam|itch)(\\.[a-z0-9_]+){2,}$" },
+              "id": { "type": "string", "pattern": "^(apple|google|meta|amazon|steam|itch)(\\.[a-z0-9_]+){2,}$" },
               "reason": { "type": "string", "minLength": 1 }
             }
           }

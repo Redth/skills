@@ -3,8 +3,9 @@
 The single source of truth for the names, paths and data shapes every part of the `app-stores` plugin shares.
 Build to it; change it here first if it must change.
 
-`app-stores` takes an app's store presence from one config to the stores it's on: the App Store, Google Play
-(and, to follow, the Amazon Appstore, Steam and itch.io). Any app, any stack. Proposal issues: #11
+`app-stores` takes an app's store presence from one config to the stores it's on: the App Store, Google Play, the
+Meta Horizon Store (Quest; no listing API, so checked here and entered by hand) and, to follow, the Amazon Appstore,
+Steam and itch.io. Any app, any stack. Proposal issues: #11
 (`store-listings`), #12 (`store-screenshots`), #13 (`store-capture`), #33 (`store-previews`); to follow: #14 (`store-signing`), #15
 (`game-achievements`).
 
@@ -44,7 +45,7 @@ plugins/app-stores/
       test_*.py                   its unit tests (stdlib unittest)
     rules/
       rules.schema.json           the rules files' schema (§3)
-      apple.json  google.json     one file a store (amazon, steam, itch to follow)
+      apple.json  google.json  meta.json   one file a store (amazon, steam, itch to follow)
   tools/
     sync_shared.py                copies shared/appstores_lib → skills/*/scripts/appstores_lib,
                                   shared/rules → skills/*/rules (only into skills that list them in SYNC)
@@ -87,7 +88,8 @@ it are relative to the config's own folder. Schema: `skills/store-listings/schem
     "name": "Sample Recipes",
     "ids": {
       "apple": { "bundleId": "com.example.samplerecipes", "appId": "1234567890" },
-      "google": { "package": "com.example.samplerecipes" }
+      "google": { "package": "com.example.samplerecipes" },
+      "meta": { "appId": null }
     },
     "copyright": "2026 Example Studio",
     "contact": { "email": "support@example.com", "phone": null, "website": "https://example.com" },
@@ -103,6 +105,8 @@ it are relative to the config's own folder. Schema: `skills/store-listings/schem
                  "platforms": { "TV_OS": { "description": "… the Siri Remote does it all." } } },
       "google": { "title": "Sample Recipes: Meal Planner", "shortDescription": "Plan a week of meals in minutes.",
                   "fullDescription": null, "video": null, "releaseNotes": null },
+      "meta": { "name": null, "shortDescription": "Plan a week of meals in minutes.", "longDescription": null,
+                "keywords": ["recipes", "meal plan", "grocery list"] },
       "altText": { "featureGraphic": "A phone showing a week of planned meals" }
     },
     "de-DE": { "description": "…", "apple": { "subtitle": "…" }, "google": { "title": "…" } }
@@ -119,7 +123,8 @@ it are relative to the config's own folder. Schema: `skills/store-listings/schem
     "iphone":        { "kind": "phone" },
     "ipad":          { "kind": "tablet" },
     "android-phone": { "kind": "phone" },
-    "android-tablet":{ "kind": "tablet" }
+    "android-tablet":{ "kind": "tablet" },
+    "quest":         { "kind": "xr" }
   },
   "stores": {
     "apple": {
@@ -146,6 +151,20 @@ it are relative to the config's own folder. Schema: `skills/store-listings/schem
       "slots": { "phone": "android-phone", "tablet7": null, "tablet10": "android-tablet", "tv": null, "wear": null },
       "graphics": { "icon": "graphics/icon-512.png", "featureGraphic": "graphics/feature-1024x500.png", "tvBanner": null },
       "dataSafetyCsv": null
+    },
+    "meta": {
+      "enabled": true,
+      "primaryLocale": null,
+      "locales": ["en-US"],
+      "category": "APPS", "genres": ["PRODUCTIVITY"],
+      "comfort": "COMFORTABLE",
+      "ageGroup": "TEENS_AND_ADULTS",
+      "screen": "quest",
+      "graphics": { "heroCover": "graphics/meta/hero.png", "coverLandscape": "graphics/meta/landscape.png",
+                    "coverSquare": "graphics/meta/square.png", "coverPortrait": "graphics/meta/portrait.png",
+                    "miniLandscape": "graphics/meta/mini.png", "icon": "graphics/meta/icon.png", "logo": null,
+                    "spatialIconForeground": null, "spatialIconBackground": null, "trailerCover": null },
+      "trailer": null
     },
     "amazon": { "enabled": false }, "steam": { "enabled": false }, "itch": { "enabled": false }
   },
@@ -187,6 +206,13 @@ Meanings:
   `tvBanner`). Their pictures are still checked and previewed; the build marks each entry `"keep": true` in
   `out/listing.json`, and `push.py plan` leaves the slot alone (listed as unchanged). An unknown slot name is a
   `config.keep` warning.
+- **Meta Horizon Store** (`stores.meta`): nothing is ever sent (Meta has no listing API; `push.py` doesn't take it).
+  `meta.name` ends at `app.name`, `meta.longDescription` at the locale's shared `description`. `screen` is the one
+  screen whose shots it shows. A `graphics` entry is one path, or a path per locale (cover art carries the title, so
+  it's translated) falling back to the store's primary locale's, then `primaryLocale`'s. `category`, `genres` (one to
+  three, the main one first), `comfort` and `ageGroup` are ours to name (Meta publishes no ids for the first three;
+  `ageGroup` is `ovr-platform-util`'s): they're answers to type into the dashboard. No locale table: Meta publishes
+  no list of listing languages, so a locale's code is its BCP 47 tag and a checklist item says to confirm it.
 - **Secrets** are never here. Fixed environment variables (overridable with `"auth": {…Env}` per store):
   Apple `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY` (a `.p8` path, its text, or its text in base64); Google
   `GOOGLE_PLAY_SERVICE_ACCOUNT` (a JSON key path, its text, or base64).
@@ -260,6 +286,9 @@ Apple's `slots` table: each display type (`APP_IPHONE_67`, `APP_IPHONE_61`, `APP
 `fallsBackTo`, and its preview type and sizes. Google's: `phone`, `tablet7`, `tablet10`, `tv`, `wear`, with the API's
 image type (`phoneScreenshots`, `sevenInchScreenshots`, `tenInchScreenshots`, `tvScreenshots`, `wearScreenshots`),
 counts and size ranges, plus the graphics (`icon` 512×512, `featureGraphic` 1024×500, `tvBanner` 1280×720).
+Meta's: `screenshots` (2560×1440, at least 5), the graphics (`group: "graphics"`, the keys of `stores.meta.graphics`)
+and `trailer` (`group: "video"`). A `count` rule with `unique` on a slot means no picture twice (the same bytes); a
+`video` rule on Meta's `trailer` slot reads `stores.meta.trailer`.
 
 ---
 
@@ -296,7 +325,7 @@ Every function documented with a docstring; every module has `test_<module>.py`.
   `pattern`, `format` (`uri`, `email`, `date` loosely), `$ref` to `#/$defs/…`, `anyOf`, `oneOf`, `allOf`, `not`,
   `$comment` ignored.
 - **`locales.py`**: BCP 47 ↔ App Store Connect locale codes and ↔ Play language codes (tables in the module for
-  every locale each store supports); `apple(code)`, `google(code)`, raising a clear error for a locale a store
+  every locale each store supports); `apple(code)`, `google(code)`, and `meta(code)` (the tag itself: no table), raising a clear error for a locale a store
   doesn't have.
 - **`rules.py`**: `load(store, rules_dir) -> RuleSet`; `RuleSet.for_field(field)`, `.for_slot(slot)`, `.get(id)`,
   `.slots`, `.design_ids` (the `design` entries' ids), `.known(id)` (a rule or a design entry);

@@ -150,7 +150,7 @@ python3 <skill>/scripts/compose.py edit.json                    # every frame โ
 The stores change their rules without notice, so the rules are data, and keeping them current is the most
 useful contribution.
 
-- The rules live once in [`shared/rules/`](./shared/rules/) (`apple.json`, `google.json`; one file a store),
+- The rules live once in [`shared/rules/`](./shared/rules/) (`apple.json`, `google.json`, `meta.json`; one file a store),
   with their schema `rules.schema.json`. Each rule has an `id` that never changes, a `source` URL, the date it was
   `checked`, and a `status` (`verified`, `observed`, `unverified`). The format is in
   [`CONTRACT.md` ยง3](./CONTRACT.md) and the skill's `references/rules-data.md`.

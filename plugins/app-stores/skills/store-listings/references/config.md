@@ -88,6 +88,8 @@ The examples use an invented app, "Sample Recipes" by Example Studio (`com.examp
   then in the config's primary locale; the URLs end at `app.urls`. `name` and `subtitle` are the whole app's (App
   Store Connect's app information isn't per platform), so they have no override. The check runs the rules on each
   platform's words where they differ (a finding then names the platform: `en-US apple.description (TV_OS)`).
+- `meta`: `name` (null: `app.name`), `shortDescription`, `longDescription` (null: the shared `description`),
+  `keywords` (a list); see [meta.md](meta.md).
 - `google`: `title`, `shortDescription`, `fullDescription`, `video` (one YouTube URL), `releaseNotes` (these go
   with a release, not the listing; see [google.md](google.md)).
 - `altText.featureGraphic`: Play's alt text for the feature graphic (up to 140 characters; it's Console-only
@@ -195,6 +197,25 @@ Limits and what each field may say: [words.md](words.md).
 - `keep`: Play slots (`phone`, `tablet7`, `tablet10`, `tv`, `wear`, `icon`, `featureGraphic`, `tvBanner`) whose
   pictures stay as Play has them, as for the App Store's `keep`.
 - `dataSafetyCsv`: a path to the Data safety CSV exported from Play Console, or `null` ([forms.md](forms.md)).
+
+## `stores.meta`
+
+```json
+"meta": {
+  "enabled": true,
+  "primaryLocale": null,
+  "locales": ["en-US"],
+  "category": "APPS", "genres": ["PRODUCTIVITY"],
+  "comfort": "COMFORTABLE",
+  "ageGroup": "TEENS_AND_ADULTS",
+  "screen": "quest",
+  "graphics": { "heroCover": "graphics/meta/hero.png", "icon": "graphics/meta/icon.png" },
+  "trailer": null
+}
+```
+
+The Meta Horizon Store (Quest). Nothing is ever sent: it has no listing API. `screen` is the screen whose shots it
+shows; a graphic is one path, or a path per locale. Every key, size and answer: [meta.md](meta.md).
 
 ## `stores.amazon`, `stores.steam`, `stores.itch`
 

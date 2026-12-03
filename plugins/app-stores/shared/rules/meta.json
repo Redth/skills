@@ -1,0 +1,1042 @@
+{
+  "$schema": "./rules.schema.json",
+  "$comment": "The Meta Horizon Store (Quest), from Meta's own documentation. It has no listing API: everything here is checked offline and entered by hand in the Developer Dashboard.",
+  "store": "meta",
+  "checked": "2026-12-03",
+  "rules": [
+    {
+      "id": "meta.name.length",
+      "kind": "limit",
+      "applies": {
+        "field": "meta.name"
+      },
+      "max": 40,
+      "count": "characters",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "Meta's own submission skill (github.com/meta-quest/agentic-tools) gives 30; the documentation page is followed."
+    },
+    {
+      "id": "meta.name.required",
+      "kind": "required",
+      "applies": {
+        "field": "meta.name"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.name.vr",
+      "kind": "words",
+      "applies": {
+        "field": "meta.name"
+      },
+      "words": [
+        "VR"
+      ],
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/publish-asset-design-bp/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "Recommended, not required: avoid VR in the name."
+    },
+    {
+      "id": "meta.name.unique",
+      "kind": "checklist",
+      "applies": {
+        "field": "meta.name"
+      },
+      "item": "The name is the app's own (unique to it), and not a string of search keywords.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-publishing-4/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.short_description.length",
+      "kind": "limit",
+      "applies": {
+        "field": "meta.shortDescription"
+      },
+      "max": 500,
+      "count": "characters",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "Meta's own submission skill (github.com/meta-quest/agentic-tools) gives 150; the documentation page is followed."
+    },
+    {
+      "id": "meta.short_description.required",
+      "kind": "required",
+      "applies": {
+        "field": "meta.shortDescription"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.long_description.length",
+      "kind": "limit",
+      "applies": {
+        "field": "meta.longDescription"
+      },
+      "max": 1500,
+      "count": "characters",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "Meta's own submission skill (github.com/meta-quest/agentic-tools) gives 4000; the documentation page is followed."
+    },
+    {
+      "id": "meta.long_description.required",
+      "kind": "required",
+      "applies": {
+        "field": "meta.longDescription"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.long_description.short",
+      "kind": "limit",
+      "applies": {
+        "field": "meta.longDescription"
+      },
+      "min": 500,
+      "count": "characters",
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/vrc-publishing-6/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "Recommended by the page's video: apps have failed review for shorter ones."
+    },
+    {
+      "id": "meta.long_description.repeats",
+      "kind": "checklist",
+      "applies": {
+        "field": "meta.longDescription"
+      },
+      "item": "The long description adds to the short one instead of repeating it (they're shown together).",
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/vrc-publishing-6/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.keywords.required",
+      "kind": "required",
+      "applies": {
+        "field": "meta.keywords"
+      },
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/publish-asset-design-bp/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "Meta's pages disagree: this one says an app without keywords isn't approved, the metadata page calls them optional."
+    },
+    {
+      "id": "meta.keywords.count",
+      "kind": "count",
+      "applies": {
+        "field": "meta.keywords"
+      },
+      "min": 3,
+      "max": 5,
+      "unique": true,
+      "noun": "keywords",
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/publish-asset-design-bp/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "Recommended: three to five, in each language the app is offered in."
+    },
+    {
+      "id": "meta.keywords.relevant",
+      "kind": "checklist",
+      "applies": {
+        "field": "meta.keywords"
+      },
+      "item": "Every search keyword is about the app, and none is a name or brand you don't own.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-publishing-7/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.metadata.other_platforms",
+      "kind": "words",
+      "applies": {
+        "fields": [
+          "meta.name",
+          "meta.shortDescription",
+          "meta.longDescription",
+          "meta.keywords"
+        ]
+      },
+      "words": [
+        "PlayStation VR",
+        "PlayStation VR2",
+        "PSVR",
+        "PS VR2",
+        "HTC Vive",
+        "Vive Focus",
+        "Valve Index",
+        "SteamVR",
+        "Pico 4",
+        "Vision Pro",
+        "Windows Mixed Reality"
+      ],
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-asset-6/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "Meta's rule (verified): no other VR platforms' headsets, controllers or logos; a limited mention is fine with cross-platform play. The list of names is ours."
+    },
+    {
+      "id": "meta.metadata.placeholder_text",
+      "kind": "words",
+      "applies": {
+        "fields": [
+          "meta.name",
+          "meta.shortDescription",
+          "meta.longDescription"
+        ]
+      },
+      "words": [
+        "lorem ipsum",
+        "lorem",
+        "placeholder",
+        "TODO",
+        "TBD",
+        "FIXME",
+        "[insert",
+        "your text here"
+      ],
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/vrc-content-2/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "The metadata must match the app. fastlane precheck's placeholder_text."
+    },
+    {
+      "id": "meta.metadata.languages",
+      "kind": "checklist",
+      "applies": {
+        "field": "meta.name"
+      },
+      "item": "Each language is offered under Manage Languages in the dashboard (Meta publishes no list of them).",
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "unverified"
+    },
+    {
+      "id": "meta.urls.privacy.required",
+      "kind": "required",
+      "applies": {
+        "field": "app.urls.privacy"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-privacy-1/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.urls.privacy.https",
+      "kind": "pattern",
+      "applies": {
+        "field": "app.urls.privacy"
+      },
+      "regex": "^https://",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-privacy-1/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.urls.privacy.content",
+      "kind": "checklist",
+      "applies": {
+        "field": "app.urls.privacy"
+      },
+      "item": "The privacy policy is your team's own, opens without signing in, and says what the app collects, how it's used and how to ask for it to be deleted.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-quest-req/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.urls.website.required",
+      "kind": "required",
+      "applies": {
+        "field": "app.contact.website"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-publishing-1/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.urls.website.content",
+      "kind": "checklist",
+      "applies": {
+        "field": "app.contact.website"
+      },
+      "item": "The website loads without a security warning, is about the app or its publisher, and isn't on another distribution platform.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-publishing-1/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.contact.email.required",
+      "kind": "required",
+      "applies": {
+        "field": "app.contact.email"
+      },
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "The developer contact email the content rating step asks for."
+    },
+    {
+      "id": "meta.category.required",
+      "kind": "required",
+      "applies": {
+        "field": "stores.meta.category"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-taxonomy-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.category.known",
+      "kind": "enum",
+      "applies": {
+        "field": "stores.meta.category"
+      },
+      "valuesFrom": "categories.primary",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-taxonomy-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.genres.required",
+      "kind": "required",
+      "applies": {
+        "field": "stores.meta.genres"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-taxonomy-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.genres.count",
+      "kind": "count",
+      "applies": {
+        "field": "stores.meta.genres"
+      },
+      "max": 3,
+      "unique": true,
+      "noun": "genres",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-taxonomy-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.genres.known",
+      "kind": "enum",
+      "applies": {
+        "field": "stores.meta.genres"
+      },
+      "valuesFrom": "categories.subcategories",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-taxonomy-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.comfort.required",
+      "kind": "required",
+      "applies": {
+        "field": "stores.meta.comfort"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/policy/app-policies/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.comfort.known",
+      "kind": "enum",
+      "applies": {
+        "field": "stores.meta.comfort"
+      },
+      "values": [
+        "COMFORTABLE",
+        "MODERATE",
+        "INTENSE"
+      ],
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/policy/app-policies/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.comfort.matches",
+      "kind": "checklist",
+      "applies": {
+        "field": "stores.meta.comfort"
+      },
+      "item": "The comfort rating matches how the app moves people: Comfortable generally avoids camera movement and player motion (a fixed camera), Moderate may have more of both, Intense usually has first-person camera motion, acceleration or significant movement.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/policy/app-policies/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.age_group.required",
+      "kind": "required",
+      "applies": {
+        "field": "stores.meta.ageGroup"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/age-groups/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.age_group.known",
+      "kind": "enum",
+      "applies": {
+        "field": "stores.meta.ageGroup"
+      },
+      "values": [
+        "TEENS_AND_ADULTS",
+        "MIXED_AGES",
+        "CHILDREN"
+      ],
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/age-groups/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.age_group.matches",
+      "kind": "checklist",
+      "applies": {
+        "field": "stores.meta.ageGroup"
+      },
+      "item": "The age group is who the app is really for, not only its IARC rating. Mixed Ages needs the Get Age Category API; a Children app can't use the Platform SDK's features.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/age-groups/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.screenshots.minimum",
+      "kind": "count",
+      "applies": {
+        "slot": "screenshots"
+      },
+      "min": 5,
+      "noun": "screenshots",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.screenshots.maximum",
+      "kind": "count",
+      "applies": {
+        "slot": "screenshots"
+      },
+      "max": 5,
+      "noun": "screenshots",
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "The page says 5 images; it doesn't say whether the dashboard takes more."
+    },
+    {
+      "id": "meta.screenshots.duplicates",
+      "kind": "count",
+      "applies": {
+        "slot": "screenshots"
+      },
+      "unique": true,
+      "noun": "screenshots",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.screenshots.size",
+      "kind": "size",
+      "applies": {
+        "slot": "screenshots"
+      },
+      "fromSlots": true,
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.screenshots.content",
+      "kind": "checklist",
+      "applies": {
+        "slot": "screenshots"
+      },
+      "item": "Every screenshot is the app itself, sharp and unedited: no titles, marketing text, badges, banners or cover art, no letterboxing. One or two may be mixed reality or third person.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.hero_cover.required",
+      "kind": "required",
+      "applies": {
+        "slot": "heroCover"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "In the page's specifications; it doesn't say which the dashboard insists on."
+    },
+    {
+      "id": "meta.cover_landscape.required",
+      "kind": "required",
+      "applies": {
+        "slot": "coverLandscape"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "In the page's specifications; it doesn't say which the dashboard insists on."
+    },
+    {
+      "id": "meta.cover_square.required",
+      "kind": "required",
+      "applies": {
+        "slot": "coverSquare"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "In the page's specifications; it doesn't say which the dashboard insists on."
+    },
+    {
+      "id": "meta.cover_portrait.required",
+      "kind": "required",
+      "applies": {
+        "slot": "coverPortrait"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "In the page's specifications; it doesn't say which the dashboard insists on."
+    },
+    {
+      "id": "meta.mini_landscape.required",
+      "kind": "required",
+      "applies": {
+        "slot": "miniLandscape"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "In the page's specifications; it doesn't say which the dashboard insists on."
+    },
+    {
+      "id": "meta.icon.required",
+      "kind": "required",
+      "applies": {
+        "slot": "icon"
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "In the page's specifications; it doesn't say which the dashboard insists on."
+    },
+    {
+      "id": "meta.graphics.size",
+      "kind": "size",
+      "applies": {
+        "slots": [
+          "heroCover",
+          "coverLandscape",
+          "coverSquare",
+          "coverPortrait",
+          "miniLandscape",
+          "icon",
+          "spatialIconForeground",
+          "spatialIconBackground",
+          "trailerCover"
+        ]
+      },
+      "fromSlots": true,
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "The dashboard can crop or extend a picture that doesn't fit; supplying the exact size avoids that. Meta's own submission skill asks for a 1024x1024 icon; the documentation page (512x512) is followed."
+    },
+    {
+      "id": "meta.graphics.format",
+      "kind": "format",
+      "applies": {
+        "slots": [
+          "screenshots",
+          "heroCover",
+          "coverLandscape",
+          "coverSquare",
+          "coverPortrait",
+          "miniLandscape",
+          "icon",
+          "spatialIconForeground",
+          "spatialIconBackground",
+          "trailerCover",
+          "logo"
+        ]
+      },
+      "formats": [
+        "png"
+      ],
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "24-bit PNG. A 32-bit one is taken too, but its alpha is ignored except on the logo."
+    },
+    {
+      "id": "meta.icon.transparency",
+      "kind": "format",
+      "applies": {
+        "slot": "icon"
+      },
+      "transparency": false,
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.logo.size",
+      "kind": "size",
+      "applies": {
+        "slot": "logo"
+      },
+      "range": {
+        "maxSide": 9000
+      },
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified",
+      "note": "At most 9000x1440."
+    },
+    {
+      "id": "meta.logo.background",
+      "kind": "checklist",
+      "applies": {
+        "slot": "logo"
+      },
+      "item": "The logo, if there is one, is on a transparent background, at most 1440 px tall, and readable on light and dark.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-asset-1/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.graphics.branding",
+      "kind": "checklist",
+      "applies": {
+        "slots": [
+          "heroCover",
+          "coverLandscape",
+          "coverSquare",
+          "coverPortrait"
+        ]
+      },
+      "item": "Cover art shows the app's title exactly as it's spelled (or its emblem or main character), the same design at every shape, with no taglines, badges, banners, prices, superlatives or unattributed quotes.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-asset-2/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.graphics.safe_area",
+      "kind": "checklist",
+      "applies": {
+        "slots": [
+          "heroCover",
+          "coverLandscape",
+          "coverSquare",
+          "coverPortrait"
+        ]
+      },
+      "item": "Titles and key art are inside Meta's safe areas (compare with its bleed templates): no text near the edges.",
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-asset-3/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.trailer.format",
+      "kind": "video",
+      "applies": {
+        "slot": "trailer"
+      },
+      "codecs": [
+        "h264"
+      ],
+      "containers": [
+        "mp4"
+      ],
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.trailer.longest",
+      "kind": "video",
+      "applies": {
+        "slot": "trailer"
+      },
+      "maxSeconds": 120,
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-asset-7/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.trailer.shortest",
+      "kind": "video",
+      "applies": {
+        "slot": "trailer"
+      },
+      "minSeconds": 30,
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/vrc-quest-asset-7/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.trailer.size",
+      "kind": "video",
+      "applies": {
+        "slot": "trailer"
+      },
+      "sizes": [
+        [
+          1920,
+          1080
+        ],
+        [
+          2560,
+          1440
+        ]
+      ],
+      "severity": "warning",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "unverified",
+      "note": "16:9, 1080p at least, '2k' at most; 2k is read as 2560x1440."
+    },
+    {
+      "id": "meta.trailer.content",
+      "kind": "checklist",
+      "applies": {
+        "slot": "trailer"
+      },
+      "item": "The trailer, if there is one, shows the real app, only Meta Quest hardware, no other platforms' logos, the app's logo only at the start or end, and no letterboxing.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/asset-guidelines/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    },
+    {
+      "id": "meta.forms.content_rating",
+      "kind": "checklist",
+      "applies": {
+        "field": "stores.meta.ageGroup"
+      },
+      "item": "The IARC content rating is done (or an existing certificate reused) under Content Rating.",
+      "severity": "error",
+      "source": "https://developers.meta.com/vr/resources/publish-app-metadata/",
+      "checked": "2026-12-03",
+      "status": "verified"
+    }
+  ],
+  "slots": {
+    "screenshots": {
+      "group": "screenshots",
+      "name": "Screenshots",
+      "sizes": [
+        [
+          2560,
+          1440
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "heroCover": {
+      "group": "graphics",
+      "name": "Hero cover",
+      "sizes": [
+        [
+          3000,
+          900
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "coverLandscape": {
+      "group": "graphics",
+      "name": "Cover landscape",
+      "sizes": [
+        [
+          2560,
+          1440
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "coverSquare": {
+      "group": "graphics",
+      "name": "Cover square",
+      "sizes": [
+        [
+          1440,
+          1440
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "coverPortrait": {
+      "group": "graphics",
+      "name": "Cover portrait",
+      "sizes": [
+        [
+          1008,
+          1440
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "miniLandscape": {
+      "group": "graphics",
+      "name": "Mini landscape",
+      "sizes": [
+        [
+          1080,
+          360
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "icon": {
+      "group": "graphics",
+      "name": "Icon",
+      "sizes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "logo": {
+      "group": "graphics",
+      "name": "Logo (transparent)",
+      "status": "verified"
+    },
+    "spatialIconForeground": {
+      "group": "graphics",
+      "name": "Spatialized icon foreground",
+      "sizes": [
+        [
+          180,
+          180
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "spatialIconBackground": {
+      "group": "graphics",
+      "name": "Spatialized icon background",
+      "sizes": [
+        [
+          180,
+          180
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "trailerCover": {
+      "group": "graphics",
+      "name": "Trailer cover image",
+      "sizes": [
+        [
+          2560,
+          1440
+        ]
+      ],
+      "orientation": "asListed",
+      "status": "verified"
+    },
+    "trailer": {
+      "group": "video",
+      "name": "Trailer",
+      "status": "verified"
+    }
+  },
+  "categories": {
+    "$comment": "Ids made from Meta's names (it publishes none): they're chosen by hand in the dashboard.",
+    "source": "https://developers.meta.com/vr/resources/publish-taxonomy-guidelines/",
+    "checked": "2026-12-03",
+    "status": "verified",
+    "primary": [
+      "GAMES",
+      "APPS"
+    ],
+    "subcategories": {
+      "GAMES": [
+        "ACTION",
+        "ARCADE",
+        "FIGHTING",
+        "PLATFORMER",
+        "SHOOTER",
+        "ADVENTURE",
+        "EDUCATION",
+        "HANGOUT",
+        "NARRATIVE",
+        "PARTY_GAME",
+        "PUZZLE",
+        "RHYTHM",
+        "ROLE_PLAYING",
+        "SANDBOX",
+        "SIMULATION",
+        "SPORTS",
+        "STRATEGY",
+        "SURVIVAL",
+        "TABLETOP",
+        "WORLD_CREATION"
+      ],
+      "APPS": [
+        "COMMUNITY",
+        "CREATIVITY",
+        "EVENTS",
+        "FITNESS_AND_WELLNESS",
+        "HUB",
+        "LEARNING",
+        "EDUCATION",
+        "HANDS_ON_TRAINING",
+        "MEDIA",
+        "ART_EXPERIENCES",
+        "BOOKS_AND_COMICS",
+        "FILM_AND_TV",
+        "MEDIA_PLAYERS",
+        "MUSIC_AND_AUDIO",
+        "NEWS",
+        "PERFORMING_ARTS",
+        "STREAMING_APPS",
+        "SPORTS_MEDIA",
+        "VR_FILMS_AND_SHORTS",
+        "MEDICAL",
+        "PRODUCTIVITY",
+        "SHOPPING",
+        "SPORTS_TRAINING",
+        "TRAVEL_AND_EXPLORATION",
+        "UTILITIES",
+        "COMPUTER_LINK"
+      ]
+    },
+    "maxSubcategories": 3,
+    "names": {
+      "GAMES": "Games",
+      "APPS": "Apps",
+      "ACTION": "Action",
+      "ARCADE": "Arcade",
+      "FIGHTING": "Fighting",
+      "PLATFORMER": "Platformer",
+      "SHOOTER": "Shooter",
+      "ADVENTURE": "Adventure",
+      "EDUCATION": "Education",
+      "HANGOUT": "Hangout",
+      "NARRATIVE": "Narrative",
+      "PARTY_GAME": "Party Game",
+      "PUZZLE": "Puzzle",
+      "RHYTHM": "Rhythm",
+      "ROLE_PLAYING": "Role Playing",
+      "SANDBOX": "Sandbox",
+      "SIMULATION": "Simulation",
+      "SPORTS": "Sports",
+      "STRATEGY": "Strategy",
+      "SURVIVAL": "Survival",
+      "TABLETOP": "Tabletop",
+      "WORLD_CREATION": "World Creation",
+      "COMMUNITY": "Community",
+      "CREATIVITY": "Creativity",
+      "EVENTS": "Events",
+      "FITNESS_AND_WELLNESS": "Fitness & Wellness",
+      "HUB": "Hub",
+      "LEARNING": "Learning",
+      "HANDS_ON_TRAINING": "Hands-on training",
+      "MEDIA": "Media",
+      "ART_EXPERIENCES": "Art Experiences",
+      "BOOKS_AND_COMICS": "Books & Comics",
+      "FILM_AND_TV": "Film & TV",
+      "MEDIA_PLAYERS": "Media Players",
+      "MUSIC_AND_AUDIO": "Music & Audio",
+      "NEWS": "News",
+      "PERFORMING_ARTS": "Performing Arts",
+      "STREAMING_APPS": "Streaming Apps",
+      "SPORTS_MEDIA": "Sports Media",
+      "VR_FILMS_AND_SHORTS": "VR Films & Shorts",
+      "MEDICAL": "Medical",
+      "PRODUCTIVITY": "Productivity",
+      "SHOPPING": "Shopping",
+      "SPORTS_TRAINING": "Sports Training",
+      "TRAVEL_AND_EXPLORATION": "Travel & Exploration",
+      "UTILITIES": "Utilities",
+      "COMPUTER_LINK": "Computer Link"
+    }
+  }
+}
