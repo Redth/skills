@@ -188,5 +188,14 @@ def tearDownModule():
     kit.assert_no_residue()
 
 
+class MetaSize(CheckCase):
+    def test_a_headset_is_checked_against_meta_and_not_play(self):
+        for w, h, want in ((2560, 1440, "info"), (1024, 1024, "error")):
+            path = self.plan([{"id": "quest", "platform": "android", "kind": "xr", "driver": "quest", "width": w,
+                               "height": h, "target": {"serial": "1WMHEXAMPLE01"}}])
+            mine = [f for f in self.findings(path, ["google", "meta"]) if "device quest" in f["where"]]
+            self.assertEqual([f["severity"] for f in mine], [want], mine)
+
+
 if __name__ == "__main__":
     unittest.main()

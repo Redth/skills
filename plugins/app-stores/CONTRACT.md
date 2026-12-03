@@ -1064,6 +1064,7 @@ skills/store-capture/
 | `appium` | iOS (XCUITest driver), Android (UiAutomator2), Mac, Windows; MAUI, RN, Flutter, native | W3C WebDriver JSON over HTTP to a local Appium server (stdlib; no client library) | Appium 2/3 server and drivers |
 | `xcuitest` | iOS/iPadOS/tvOS/macOS native and anything XCUITest drives | `flow`: runs `xcodebuild test -only-testing:` the user's screenshot tests, then exports attachments with `xcresulttool` | Xcode, a UI test target |
 | `uiautomator` | Android | the device's own `uiautomator dump` + `input` (the `adb` driver's element finding, usable on its own) | platform-tools |
+| `quest` | Android (`kind: xr`) | a connected Meta Quest headset (`target.serial`, always named): launch arguments and deep links over `adb`, the picture from `metavr capture screenshot` at the device's size (`target.capture: "adb"`: `screencap`); changes no setting; can't record | platform-tools, Meta VR CLI |
 | `maestro` | iOS, Android, web | `flow`: `maestro test` a flow that calls `takeScreenshot`; or steps translated to a generated flow | Maestro CLI |
 | `macos` | Mac apps | `launch`, Accessibility via `osascript` (System Events: click by name, keystrokes), `screencapture -l <window id>` with the shadow off | macOS, Accessibility permission |
 | `chrome` | web apps, PWAs | headless Chrome (shared client): `url`, `tap`/`type`/`wait` by selector via `Runtime.evaluate` | Chrome |

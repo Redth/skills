@@ -16,6 +16,7 @@ REGISTRY = {
     "simctl": "simctl",
     "adb": "adb",
     "uiautomator": "uiautomator",
+    "quest": "quest",
     "chrome": "chrome",
     "macos": "macos",
     "devflow": "devflow",

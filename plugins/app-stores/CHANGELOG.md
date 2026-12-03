@@ -8,6 +8,9 @@ All notable changes to the `app-stores` plugin's skills. The format is based on
 
 ### Added
 
+- `store-capture`: a `quest` driver for Meta Quest headsets. It opens the app's screens by launch arguments or deep links,
+  takes each picture at 2560×1440 with Meta's own `metavr`, and changes no setting on the headset. `check_captures.py --rules
+  meta` checks the size. Written from Meta's documentation; not yet run on a headset.
 - `store-signing` 0.1.0 (#14, its first store): Meta Quest builds. `quest.py check` reads an APK's manifest, native code and
   signing block offline and checks them against Meta's dated rules; `plan` and `move` write a dry run; `apply` does exactly
   that through `ovr-platform-util`. Production is refused under every name, the age group is never guessed, an APK that
