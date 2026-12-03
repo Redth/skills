@@ -2,7 +2,7 @@
 
 ``read(path) -> dict``: ``package``, ``versionCode``, ``versionName``, ``minSdk``, ``targetSdk``, ``installLocation``,
 ``debuggable``, ``features`` (``{name: required}``), ``immersive`` (an activity in the VR category), ``launchers``
-(the launch activities' ``excludeFromRecents``), ``supportedDevices``, ``abis``, ``schemes`` (the signing schemes in the
+(the launch activities' ``excludeFromRecents``), ``orientations`` (their ``screenOrientation``), ``supportedDevices``, ``abis``, ``schemes`` (the signing schemes in the
 signing block: ``v2``, ``v3``), ``certSha256`` (the first signer's certificate) and ``debugCert``.
 
 The signature is found, not verified (``apksigner verify`` does that). Stdlib only.
@@ -17,7 +17,8 @@ import zipfile
 # The attributes' resource ids: their names may be stripped from a manifest, their ids never are.
 ATTRS = {0x01010003: "name", 0x01010024: "value", 0x0101000F: "debuggable", 0x0101020C: "minSdkVersion",
          0x01010270: "targetSdkVersion", 0x0101021B: "versionCode", 0x0101021C: "versionName",
-         0x010102B7: "installLocation", 0x0101028E: "required", 0x01010017: "excludeFromRecents"}
+         0x010102B7: "installLocation", 0x0101028E: "required", 0x01010017: "excludeFromRecents",
+         0x0101001E: "screenOrientation"}
 SCHEMES = {0x7109871A: "v2", 0xF05368C0: "v3", 0x1B93AD61: "v3.1"}
 VR_CATEGORY = "com.oculus.intent.category.VR"
 
@@ -153,13 +154,14 @@ def read(path):
     except (zipfile.BadZipFile, struct.error, IndexError) as e:
         raise ApkError("can't be read as an APK: %s" % e)
     out = {"package": None, "versionCode": None, "versionName": None, "minSdk": None, "targetSdk": None,
-           "installLocation": None, "debuggable": False, "features": {}, "immersive": False, "launchers": [],
+           "installLocation": None, "debuggable": False, "features": {}, "immersive": False, "launchers": [], "orientations": [],
            "supportedDevices": None}
     activity, actions = None, []
 
     def close():
         if activity is not None and "android.intent.action.MAIN" in actions:
             out["launchers"].append(bool(activity.get("excludeFromRecents")))
+            out["orientations"].append(activity.get("screenOrientation"))
     for _, tag, a in tree:
         if tag == "manifest":
             out.update(package=a.get("package"), versionCode=a.get("versionCode"), versionName=a.get("versionName"),
