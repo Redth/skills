@@ -1,17 +1,16 @@
 ---
 name: store-listings
 description: >
-  Use this skill to set up our App Store / Google Play listing, start from the listing that's live now (read it
-  from the stores, even without API keys), update the store description, subtitle,
-  keywords, promotional text or what's new, check our store listing against the App Store and Play rules
-  before we submit, preview how our store pages will look, see what would change on the App Store or Play
-  compared with what's live,
-  send the new listing to the App Store or Google Play, import our fastlane / supply / Gradle Play Publisher /
-  Expo store.config.json metadata, help answer App Privacy, Play Data safety, the age rating or content
-  rating, check our Meta Horizon Store (Quest) listing, or say what Steam or itch.io need for our store page.
-  Any app, any stack (iPhone, iPad, Apple TV, Mac, Android phones, tablets, TV, Wear, Quest). Do not use for
-  designing or captioning screenshots, capturing screenshots from a simulator, emulator or device, uploading
-  builds or TestFlight, code signing, in-app purchases or pricing, or ASO keyword research.
+  Use this skill to set up our App Store / Google Play listing, start from the listing that's live now (even
+  without API keys), update the store description, subtitle, keywords, promotional text or what's new, check our
+  store listing against the App Store and Play rules before we submit, preview how our store pages will look,
+  see what would change on the App Store or Play compared with what's live, send the new listing to the App
+  Store or Google Play, import our fastlane / supply / Gradle Play Publisher / Expo store.config.json metadata,
+  help answer App Privacy, Play Data safety, the age rating or content rating, check our Meta Horizon Store
+  (Quest) listing, or say what Steam or itch.io need. Any app, any stack (iPhone, iPad, Apple TV, Mac, Android
+  phones, tablets, TV, Wear, Quest). Do not use for designing or captioning screenshots, capturing screenshots
+  from a simulator, emulator or device, uploading builds or TestFlight, code signing, in-app purchases or
+  pricing, or ASO keyword research.
 license: MIT
 ---
 
